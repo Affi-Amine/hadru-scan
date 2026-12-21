@@ -1,0 +1,1349 @@
+{
+  "schemaVersion": 1,
+  "scanId": "20261221-235532-honojs-hono",
+  "generatedAt": "2026-12-21T23:55:32.884Z",
+  "hxVersion": "0.1.0",
+  "rulePack": {
+    "version": "2026.10",
+    "date": "2026-10-28"
+  },
+  "repo": {
+    "name": "honojs/hono",
+    "headCommit": "f740898a125172f74040fcbd6d75f3f5d1ea624e",
+    "git": true,
+    "scope": "unknown",
+    "languages": {
+      "JavaScript": 2,
+      "TypeScript": 415
+    }
+  },
+  "options": {
+    "exec": false,
+    "machine": false,
+    "lang": "en"
+  },
+  "overall": {
+    "score": 62.1,
+    "uncappedScore": 62.1,
+    "grade": "D",
+    "confidence": "detected",
+    "capsApplied": []
+  },
+  "categories": [
+    {
+      "category": "verification",
+      "weight": 30,
+      "score": 94.4,
+      "grade": "A",
+      "confidence": "detected"
+    },
+    {
+      "category": "legibility",
+      "weight": 15,
+      "score": 72.2,
+      "grade": "C",
+      "confidence": "detected"
+    },
+    {
+      "category": "context",
+      "weight": 10,
+      "score": 0,
+      "grade": "F",
+      "confidence": "detected"
+    },
+    {
+      "category": "guardrails",
+      "weight": 20,
+      "score": 53.8,
+      "grade": "F",
+      "confidence": "detected"
+    },
+    {
+      "category": "governance",
+      "weight": 15,
+      "score": 40,
+      "grade": "F",
+      "confidence": "detected"
+    },
+    {
+      "category": "cost",
+      "weight": 10,
+      "score": null,
+      "grade": null,
+      "confidence": "detected"
+    }
+  ],
+  "findings": [
+    {
+      "checkId": "A1",
+      "category": "verification",
+      "risk": "critical",
+      "title": {
+        "fr": "Framework de test et fichiers de test",
+        "en": "Test framework and test files"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "171 fichiers de test",
+        "en": "171 test files"
+      },
+      "evidence": [
+        {
+          "metric": {
+            "name": "test files",
+            "value": 171
+          }
+        },
+        {
+          "metric": {
+            "name": "packages with tests",
+            "value": 9
+          }
+        },
+        {
+          "note": "framework: vitest"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/pdf/2609.09133",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "A2",
+      "category": "verification",
+      "risk": "high",
+      "title": {
+        "fr": "Une commande pour tester, construire, linter",
+        "en": "One command each for test, build, lint"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "test, build et lint définis",
+        "en": "test, build and lint defined"
+      },
+      "evidence": [
+        {
+          "note": "test: pnpm test"
+        },
+        {
+          "note": "build: pnpm build"
+        },
+        {
+          "note": "lint: pnpm lint"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://factory.com/news/agent-readiness",
+        "sourceDate": "2026-01-20"
+      }
+    },
+    {
+      "checkId": "A3",
+      "category": "verification",
+      "risk": "critical",
+      "title": {
+        "fr": "La CI lance tests et lint sur chaque PR",
+        "en": "CI runs tests and lint on PRs"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Tests et lint sur chaque PR",
+        "en": "Tests and lint on every PR"
+      },
+      "evidence": [
+        {
+          "path": ".github/workflows/autofix.yml",
+          "note": "runs on PR"
+        },
+        {
+          "path": ".github/workflows/ci-adapters.yml",
+          "note": "runs on PR"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "note": "runs on PR"
+        },
+        {
+          "path": ".github/workflows/cr.yml",
+          "note": "runs on PR"
+        },
+        {
+          "path": ".github/workflows/no-response.yml",
+          "note": "not on PR"
+        },
+        {
+          "path": ".github/workflows/perf.yml",
+          "note": "runs on PR"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "note": "not on PR"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2601.15195",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "A4",
+      "category": "verification",
+      "risk": "medium",
+      "title": {
+        "fr": "Typage vérifié",
+        "en": "Type checking enforced"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "TypeScript strict, vérifié en CI",
+        "en": "Strict TypeScript, checked in CI"
+      },
+      "evidence": [
+        {
+          "path": "tsconfig.build.json",
+          "note": "strict: true"
+        },
+        {
+          "path": "tsconfig.spec.json",
+          "note": "strict: true"
+        },
+        {
+          "path": "perf-measures/type-check/scripts/tsconfig.json",
+          "note": "strict: true"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2504.09246",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "A5",
+      "category": "verification",
+      "risk": "medium",
+      "title": {
+        "fr": "Linter et formateur, appliqués en CI ou pre-commit",
+        "en": "Linter and formatter, enforced in CI or pre-commit"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Configuré et appliqué",
+        "en": "Configured and enforced"
+      },
+      "evidence": [
+        {
+          "path": "adapters/deno/deno.json"
+        },
+        {
+          "path": "adapters/netlify/deno.json"
+        },
+        {
+          "path": "package.json",
+          "note": "vite-plus"
+        },
+        {
+          "note": "package.json#check: vp check"
+        },
+        {
+          "note": "package.json#check:fix: vp check --fix"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://factory.com/news/agent-readiness",
+        "sourceDate": "2026-01-20"
+      }
+    },
+    {
+      "checkId": "A6",
+      "category": "verification",
+      "risk": "high",
+      "title": {
+        "fr": "Durée de la suite de tests (--exec)",
+        "en": "Test suite speed (--exec)"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Mesuré seulement avec --exec",
+        "en": "Measured only with --exec"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://www.damiangalarza.com/posts/2026-03-25-four-patterns-that-separate-agent-ready-codebases/",
+        "sourceDate": "2026-03-25"
+      }
+    },
+    {
+      "checkId": "A7",
+      "category": "verification",
+      "risk": "low",
+      "title": {
+        "fr": "Couverture de tests configurée",
+        "en": "Coverage configured"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Couverture configurée",
+        "en": "Coverage configured"
+      },
+      "evidence": [
+        {
+          "path": "codecov.yml"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://www.damiangalarza.com/posts/2026-03-25-four-patterns-that-separate-agent-ready-codebases/",
+        "sourceDate": "2026-03-25"
+      }
+    },
+    {
+      "checkId": "A8",
+      "category": "verification",
+      "risk": "medium",
+      "title": {
+        "fr": "Environnement reproductible pour l'agent",
+        "en": "Reproducible agent environment"
+      },
+      "status": "partial",
+      "score": 5,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Lockfile et versions figées, sans conteneur",
+        "en": "Lockfile and pinned versions, no container"
+      },
+      "evidence": [
+        {
+          "path": ".tool-versions"
+        },
+        {
+          "path": "pnpm-lock.yaml"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2507.09063",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "B1",
+      "category": "legibility",
+      "risk": "high",
+      "title": {
+        "fr": "Fichiers trop longs",
+        "en": "Large files"
+      },
+      "status": "partial",
+      "score": 5,
+      "confidence": "detected",
+      "summary": {
+        "fr": "18 fichiers > 1 000 lignes (4,3 %)",
+        "en": "18 files > 1,000 lines (4.3%)"
+      },
+      "evidence": [
+        {
+          "metric": {
+            "name": "files > 1000 lines",
+            "value": 18
+          }
+        },
+        {
+          "metric": {
+            "name": "source files",
+            "value": 417
+          }
+        },
+        {
+          "path": "src/types.test.ts",
+          "metric": {
+            "name": "lines",
+            "value": 4139
+          }
+        },
+        {
+          "path": "src/jsx/dom/index.test.tsx",
+          "metric": {
+            "name": "lines",
+            "value": 3843
+          }
+        },
+        {
+          "path": "src/hono.test.ts",
+          "metric": {
+            "name": "lines",
+            "value": 3697
+          }
+        },
+        {
+          "path": "src/types.ts",
+          "metric": {
+            "name": "lines",
+            "value": 2782
+          }
+        },
+        {
+          "path": "src/client/client.test.ts",
+          "metric": {
+            "name": "lines",
+            "value": 2329
+          }
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2505.23419",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "B2",
+      "category": "legibility",
+      "risk": "medium",
+      "title": {
+        "fr": "Points chauds (changements × taille)",
+        "en": "Hotspots (churn × size)"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Clone partiel (blob:none) : l'historique des contenus n'est pas local, rien n'est téléchargé",
+        "en": "Partial clone (blob:none): file history is not local and nothing is downloaded"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://codescene.com/hubfs/whitepapers/AI-Ready-Code-How-Code-Health-Determines-AI-Performance.pdf",
+        "sourceDate": "2026-03-05"
+      }
+    },
+    {
+      "checkId": "B3",
+      "category": "legibility",
+      "risk": "low",
+      "title": {
+        "fr": "Fonctions trop longues",
+        "en": "Long functions"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "inferred",
+      "summary": {
+        "fr": "7 fonction(s) > 100 lignes (1,4 %, hors tests, estimation)",
+        "en": "7 function(s) > 100 lines (1.4%, tests excluded, estimate)"
+      },
+      "evidence": [
+        {
+          "metric": {
+            "name": "functions > 100 lines",
+            "value": 7
+          }
+        },
+        {
+          "metric": {
+            "name": "functions",
+            "value": 493
+          }
+        },
+        {
+          "path": "src/jsx/dom/render.ts",
+          "metric": {
+            "name": "longest function, lines",
+            "value": 219
+          }
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "metric": {
+            "name": "longest function, lines",
+            "value": 145
+          }
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "metric": {
+            "name": "longest function, lines",
+            "value": 143
+          }
+        },
+        {
+          "path": "src/utils/ipaddr.ts",
+          "metric": {
+            "name": "longest function, lines",
+            "value": 137
+          }
+        },
+        {
+          "path": "src/utils/jwt/jws.ts",
+          "metric": {
+            "name": "longest function, lines",
+            "value": 103
+          }
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2505.23419",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "B4",
+      "category": "legibility",
+      "risk": "low",
+      "title": {
+        "fr": "Monorepo lisible (doc par paquet)",
+        "en": "Monorepo legibility (per-package docs)"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "9/9 paquets documentés",
+        "en": "9/9 packages documented"
+      },
+      "evidence": [
+        {
+          "note": "pnpm workspaces"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://github.com/kodustech/agent-readiness",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "B5",
+      "category": "legibility",
+      "risk": "medium",
+      "title": {
+        "fr": "README avec installation et commandes",
+        "en": "README with setup and run instructions"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "README avec commandes",
+        "en": "README with commands"
+      },
+      "evidence": [
+        {
+          "path": "README.md",
+          "metric": {
+            "name": "chars",
+            "value": 3656
+          }
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://github.com/kodustech/agent-readiness",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "B6",
+      "category": "legibility",
+      "risk": "low",
+      "title": {
+        "fr": "Décisions d'architecture écrites",
+        "en": "Decisions recorded"
+      },
+      "status": "fail",
+      "score": 0,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucune décision écrite",
+        "en": "No recorded decisions"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://news.ycombinator.com/item?id=47419038",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "B7",
+      "category": "legibility",
+      "risk": "low",
+      "title": {
+        "fr": "Versions d'exécution maintenues",
+        "en": "Runtime versions not end-of-life"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Versions maintenues",
+        "en": "Supported versions"
+      },
+      "evidence": [
+        {
+          "path": ".tool-versions",
+          "note": "node 24 (EOL 2028-04-30)"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://context7.com/guides/why-ai-coding-agents-use-outdated-apis",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "C1",
+      "category": "context",
+      "risk": "medium",
+      "title": {
+        "fr": "Chaque outil IA voit un fichier de contexte",
+        "en": "Each AI tool in use can see a context file"
+      },
+      "status": "fail",
+      "score": 0,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file anywhere"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://code.claude.com/docs/en/memory",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "C2",
+      "category": "context",
+      "risk": "high",
+      "title": {
+        "fr": "Les commandes citées existent",
+        "en": "Commands in context files exist"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://github.com/agent-sh/agnix",
+        "sourceDate": "2026-10-27"
+      }
+    },
+    {
+      "checkId": "C3",
+      "category": "context",
+      "risk": "medium",
+      "title": {
+        "fr": "Les chemins cités existent",
+        "en": "Paths referenced exist"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://github.com/agent-sh/agnix",
+        "sourceDate": "2026-10-27"
+      }
+    },
+    {
+      "checkId": "C4",
+      "category": "context",
+      "risk": "medium",
+      "title": {
+        "fr": "Longueur conforme aux recommandations",
+        "en": "Length within vendor guidance"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://code.claude.com/docs/en/memory",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "C5",
+      "category": "context",
+      "risk": "low",
+      "title": {
+        "fr": "Des faits plutôt que des règles inventées",
+        "en": "Facts over invented rules"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2602.11988",
+        "sourceDate": "2026-02-12"
+      }
+    },
+    {
+      "checkId": "C6",
+      "category": "context",
+      "risk": "medium",
+      "title": {
+        "fr": "Pas de contradictions entre fichiers",
+        "en": "No conflicts between files"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://github.com/agent-sh/agnix",
+        "sourceDate": "2026-10-27"
+      }
+    },
+    {
+      "checkId": "C7",
+      "category": "context",
+      "risk": "medium",
+      "title": {
+        "fr": "Fichiers de contexte à jour",
+        "en": "Context files are fresh"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2610.32578",
+        "sourceDate": "2026-10-23"
+      }
+    },
+    {
+      "checkId": "C8",
+      "category": "context",
+      "risk": "low",
+      "title": {
+        "fr": "Pas un fichier généré par IA jamais relu",
+        "en": "Not an unedited AI-generated file"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2602.11988",
+        "sourceDate": "2026-02-12"
+      }
+    },
+    {
+      "checkId": "C9",
+      "category": "context",
+      "risk": "high",
+      "title": {
+        "fr": "Pas de contenu caché ou injecté",
+        "en": "No hidden or injected content"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun fichier de contexte",
+        "en": "No context file"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://genai.owasp.org",
+        "sourceDate": "2025-12-09"
+      }
+    },
+    {
+      "checkId": "D1",
+      "category": "guardrails",
+      "risk": "critical",
+      "title": {
+        "fr": "Aucun secret dans le code ou l'historique",
+        "en": "No secrets in tree or history"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun secret dans le code (historique non lu : clone partiel) · gitleaks non installé : règles intégrées seulement",
+        "en": "No secret in the tree (history not read: partial clone) · gitleaks not installed: built-in rules only"
+      },
+      "evidence": [
+        {
+          "note": "partial clone: history not scanned (would download blobs)"
+        },
+        {
+          "note": "gitleaks: absent"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://dev.to/gitguardian/the-state-of-secrets-sprawl-2026-ai-service-leaks-surge-81-and-29m-secrets-hit-public-github-2bgj",
+        "sourceDate": "2026-03"
+      }
+    },
+    {
+      "checkId": "D2",
+      "category": "guardrails",
+      "risk": "high",
+      "title": {
+        "fr": "`.env` et clés ignorés par git",
+        "en": "`.env` and key files ignored"
+      },
+      "status": "partial",
+      "score": 5,
+      "confidence": "detected",
+      "summary": {
+        "fr": ".env ignoré, pas *.pem/*.key",
+        "en": ".env ignored, not *.pem/*.key"
+      },
+      "evidence": [
+        {
+          "path": ".gitignore",
+          "note": ".env ignored, *.pem/*.key NOT ignored"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://dev.to/gitguardian/the-state-of-secrets-sprawl-2026-ai-service-leaks-surge-81-and-29m-secrets-hit-public-github-2bgj",
+        "sourceDate": "2026-03"
+      }
+    },
+    {
+      "checkId": "D3",
+      "category": "guardrails",
+      "risk": "high",
+      "title": {
+        "fr": "Réglages Claude Code du projet sûrs",
+        "en": "Claude Code project settings safe"
+      },
+      "status": "partial",
+      "score": 5,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Pas de .claude/settings.json : aucune règle deny",
+        "en": "No .claude/settings.json: no deny rules"
+      },
+      "evidence": [
+        {
+          "path": ".claude/settings.json",
+          "note": "missing"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "D4",
+      "category": "guardrails",
+      "risk": "high",
+      "title": {
+        "fr": "Configuration Codex du projet sûre",
+        "en": "Codex project config safe"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Pas de .codex/config.toml",
+        "en": "No .codex/config.toml"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://learn.chatgpt.com/docs/agent-approvals-security",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "D5",
+      "category": "guardrails",
+      "risk": "high",
+      "title": {
+        "fr": "Serveurs MCP déclarés proprement",
+        "en": "MCP servers declared safely"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucune configuration MCP",
+        "en": "No MCP config"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://genai.owasp.org",
+        "sourceDate": "2025-12-09"
+      }
+    },
+    {
+      "checkId": "D6",
+      "category": "guardrails",
+      "risk": "medium",
+      "title": {
+        "fr": "Des hooks bloquent ce que le texte demande seulement",
+        "en": "Hooks enforce what text only asks"
+      },
+      "status": "fail",
+      "score": 0,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun hook ni scan de secrets",
+        "en": "No blocking hook or secret scan"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://code.claude.com/docs/en/memory",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "D7",
+      "category": "guardrails",
+      "risk": "medium",
+      "title": {
+        "fr": "Les fichiers de config IA ont un propriétaire",
+        "en": "AI agent config files are owned"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucune config IA",
+        "en": "No AI config"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://factory.com/news/agent-readiness",
+        "sourceDate": "2026-01-20"
+      }
+    },
+    {
+      "checkId": "D8",
+      "category": "guardrails",
+      "risk": "critical",
+      "title": {
+        "fr": "Les agents en CI ne peuvent pas être détournés",
+        "en": "CI agents can't be hijacked"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Aucun agent IA en CI",
+        "en": "No AI agent in CI"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://genai.owasp.org",
+        "sourceDate": "2025-12-09"
+      }
+    },
+    {
+      "checkId": "D9",
+      "category": "guardrails",
+      "risk": "low",
+      "title": {
+        "fr": "Fichiers d'exclusion IA",
+        "en": "AI ignore/exclusion files"
+      },
+      "status": "fail",
+      "score": 0,
+      "confidence": "detected",
+      "summary": {
+        "fr": "0/2 outils avec exclusions",
+        "en": "0/2 tools with exclusions"
+      },
+      "evidence": [
+        {
+          "path": ".cursorignore",
+          "note": "cursor: no exclusion"
+        },
+        {
+          "path": ".claude/settings.json",
+          "note": "claude-code: no exclusion"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://cursor.com/docs/enterprise/security-hardening",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "E3",
+      "category": "governance",
+      "risk": "medium",
+      "title": {
+        "fr": "Politique IA écrite dans le dépôt",
+        "en": "Written AI policy in repo"
+      },
+      "status": "pass",
+      "score": 10,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Section IA dans docs/CONTRIBUTING.md",
+        "en": "AI section in docs/CONTRIBUTING.md"
+      },
+      "evidence": [
+        {
+          "path": "docs/CONTRIBUTING.md",
+          "note": "AI section"
+        }
+      ],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://iso42k.com/eu-ai-act-and-iso-42001",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "E4",
+      "category": "governance",
+      "risk": "high",
+      "title": {
+        "fr": "Périmètre du dépôt déclaré (.hx/policy.yaml)",
+        "en": "Repo scope declared (.hx/policy.yaml)"
+      },
+      "status": "fail",
+      "score": 0,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Périmètre non déclaré",
+        "en": "Scope not declared"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://iso42k.com/eu-ai-act-and-iso-42001",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "E5",
+      "category": "governance",
+      "risk": "critical",
+      "title": {
+        "fr": "Périmètre respecté",
+        "en": "Scope respected"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Périmètre non déclaré",
+        "en": "Scope not declared"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://iso42k.com/eu-ai-act-and-iso-42001",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "E6",
+      "category": "governance",
+      "risk": "low",
+      "title": {
+        "fr": "Politique d'attribution cohérente",
+        "en": "Attribution policy consistent"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Pas de règle d'attribution",
+        "en": "No attribution rule"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://www.ssw.com.au/rules/attribute-ai-assisted-commits-with-co-authors",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "E7",
+      "category": "governance",
+      "risk": "high",
+      "title": {
+        "fr": "Réglages gérés par l'organisation (--machine)",
+        "en": "Org-managed settings (--machine)"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Nécessite --machine (pas encore disponible)",
+        "en": "Needs --machine (not available yet)"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "F3",
+      "category": "cost",
+      "risk": "medium",
+      "title": {
+        "fr": "Poids du contexte chargé à chaque session",
+        "en": "Context weight per session"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Dépôt open source (LICENSE + paquet npm (package.json)) : contributeurs ≠ salariés. Passer --team-size N pour estimer",
+        "en": "Open-source repo (LICENSE + npm package (package.json)): contributors are not staff. Pass --team-size N to estimate"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://arxiv.org/abs/2602.11988",
+        "sourceDate": "2026-02-12"
+      }
+    },
+    {
+      "checkId": "F4",
+      "category": "cost",
+      "risk": "medium",
+      "title": {
+        "fr": "Contrôles de dépense présents",
+        "en": "Spend controls present"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Dépôt open source (LICENSE + paquet npm (package.json)) : contributeurs ≠ salariés. Passer --team-size N pour estimer",
+        "en": "Open-source repo (LICENSE + npm package (package.json)): contributors are not staff. Pass --team-size N to estimate"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://code.claude.com/docs/en/costs",
+        "sourceDate": "2026-10-28"
+      }
+    },
+    {
+      "checkId": "F5",
+      "category": "cost",
+      "risk": "medium",
+      "title": {
+        "fr": "Exposition annuelle estimée vs plafond carte",
+        "en": "Estimated annual exposure vs card cap"
+      },
+      "status": "n/a",
+      "score": null,
+      "confidence": "detected",
+      "summary": {
+        "fr": "Dépôt open source (LICENSE + paquet npm (package.json)) : contributeurs ≠ salariés. Passer --team-size N pour estimer",
+        "en": "Open-source repo (LICENSE + npm package (package.json)): contributors are not staff. Pass --team-size N to estimate"
+      },
+      "evidence": [],
+      "rule": {
+        "since": "2026.10",
+        "sourceUrl": "https://code.claude.com/docs/en/costs",
+        "sourceDate": "2026-10-28"
+      }
+    }
+  ],
+  "inventory": {
+    "tools": [
+      {
+        "tool": "claude-code",
+        "files": [],
+        "ciBots": [],
+        "aiMarkedCommits90d": 3
+      },
+      {
+        "tool": "cursor",
+        "files": [],
+        "ciBots": [],
+        "aiMarkedCommits90d": 1
+      }
+    ],
+    "contextFiles": [],
+    "mcpServers": [],
+    "history": {
+      "available": true,
+      "windowEnd": "2026-12-21T06:54:45.000Z",
+      "commits90d": 244,
+      "aiMarkedCommits90d": 4,
+      "activeAuthors90d": 32,
+      "regularAuthors90d": 3,
+      "singleCommitAuthors90d": 26,
+      "aiAuthors90d": 3
+    },
+    "secrets": []
+  },
+  "cost": {
+    "activeAuthors90d": 32,
+    "teamSize": 0,
+    "teamSizeSource": "none",
+    "openSource": {
+      "reasons": [
+        "LICENSE + npm package (package.json)",
+        "32 authors in 90 days, 26 with a single commit"
+      ]
+    },
+    "adoptionShareLowerBound": 0.09,
+    "fx": {
+      "tndPerUsd": 2.9911,
+      "date": "2026-10-22",
+      "source": "BCT via La Presse"
+    },
+    "cardCapTnd": 10000,
+    "cardCapSource": "BCT Circ. 2016-09, to re-verify",
+    "scenarios": [],
+    "declaredSpend": null
+  },
+  "topFixes": [
+    {
+      "id": "fix-e4",
+      "checkIds": [
+        "E4"
+      ],
+      "category": "governance",
+      "title": {
+        "fr": "Déclarer le périmètre du dépôt",
+        "en": "Declare the repo scope"
+      },
+      "action": {
+        "fr": "Créer `.hx/policy.yaml` avec `scope: client-restricted | internal | open-source` et le commiter",
+        "en": "Create `.hx/policy.yaml` with `scope: client-restricted | internal | open-source` and commit it"
+      },
+      "paths": [
+        ".hx/policy.yaml"
+      ],
+      "effortHours": [
+        0.1,
+        0.25
+      ],
+      "pointsGained": 10,
+      "removesCap": false,
+      "measureWithEval": false
+    },
+    {
+      "id": "fix-c1",
+      "checkIds": [
+        "C1"
+      ],
+      "category": "context",
+      "title": {
+        "fr": "Donner un fichier de contexte à chaque outil",
+        "en": "Give every tool a context file"
+      },
+      "action": {
+        "fr": "Écrire un AGENTS.md factuel et un CLAUDE.md contenant `@AGENTS.md`",
+        "en": "Write a facts-only AGENTS.md and a CLAUDE.md containing `@AGENTS.md`"
+      },
+      "paths": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "effortHours": [
+        1,
+        2
+      ],
+      "pointsGained": 11.1,
+      "removesCap": false,
+      "measureWithEval": true
+    },
+    {
+      "id": "fix-d2",
+      "checkIds": [
+        "D2"
+      ],
+      "category": "guardrails",
+      "title": {
+        "fr": "Ignorer .env et les clés",
+        "en": "Ignore .env and key files"
+      },
+      "action": {
+        "fr": "Ajouter `.env*`, `*.pem`, `*.key` à .gitignore et retirer les .env commités",
+        "en": "Add `.env*`, `*.pem`, `*.key` to .gitignore and untrack committed .env files"
+      },
+      "paths": [
+        ".gitignore"
+      ],
+      "effortHours": [
+        0.25,
+        0.5
+      ],
+      "pointsGained": 2.6,
+      "removesCap": false,
+      "measureWithEval": false
+    }
+  ],
+  "answers": null
+}

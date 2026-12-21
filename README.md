@@ -1,13 +1,16 @@
 # hadru-scan
 
-**How ready is a codebase for AI coding agents?** `hadru-scan` reads a repository and gives a one-page A–F scorecard (English and French) plus a machine-readable `scan.json`.
+**How ready is your codebase for AI coding agents?** One command gives you an A–F grade, the weakest spots, and the three fixes that raise the grade the most.
+
+```bash
+npx hadru-scan .
+```
+
+![hadru-scan terminal summary](docs/assets/terminal.png)
 
 It is **read-only and offline**. It reads files and git history only. It never runs repository code and never makes network calls.
 
-```bash
-npx tsx src/cli/index.ts .          # from a clone, without building
-pnpm build && node dist/cli/index.js ~/code/my-repo --lang en
-```
+## What you get
 
 Each scan writes to `.hx/scans/<scanId>/` in the current directory, never inside the scanned repo:
 
@@ -18,7 +21,30 @@ scorecard.fr.md      one-page scorecard (French)
 scorecard.*.html     with --format html  (--format pdf also prints PDFs with a local Chrome)
 ```
 
+<img src="docs/assets/scorecard.png" alt="hadru-scan HTML scorecard for honojs/hono" width="720">
+
+A full sample for [honojs/hono](https://github.com/honojs/hono) is in [`docs/sample/`](docs/sample/) ([Markdown](docs/sample/scorecard.en.md), [HTML](docs/sample/scorecard.en.html), [JSON](docs/sample/scan.json)).
+
 Point it at a folder of repositories to get one portfolio summary, with one scorecard per repo.
+
+From a clone, without installing anything globally:
+
+```bash
+pnpm install && pnpm build
+node dist/cli/index.js ~/code/my-repo
+```
+
+## Use in CI
+
+Fail the build when the grade drops below a threshold. CI output is plain text, with no colours.
+
+```yaml
+- uses: actions/checkout@v4
+  with: { fetch-depth: 0 }        # the history checks need git history
+- uses: actions/setup-node@v4
+  with: { node-version: 22 }
+- run: npx hadru-scan . --ci --min-grade C
+```
 
 ## What it checks
 
@@ -48,6 +74,9 @@ The scan is **deterministic**: the same commit with the same flags gives an iden
 --answers <file>       facts a repo can't tell (AI billing, client clauses); see `hadru-scan init-answers`
 --no-gitleaks          built-in secret rules only
 --brand "Name,#hex"    white-label HTML/PDF, or --brand none
+--ci                   plain output; exit 1 when the grade is below --min-grade
+--min-grade A|B|C|D|F  threshold for --ci (default C); a portfolio uses its worst repo
+--markdown             print the full Markdown scorecard instead of the summary
 ```
 
 ## Library use
@@ -61,7 +90,7 @@ const report = await scan("/path/to/repo", { lang: "en", exec: false });
 
 ```bash
 pnpm install
-pnpm test        # 114 tests, real git fixture repos, no network
+pnpm test        # 137 tests, real git fixture repos, no network
 pnpm typecheck
 pnpm lint
 ```

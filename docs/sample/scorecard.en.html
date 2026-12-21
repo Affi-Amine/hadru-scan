@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="hadru scan">
+<title>AI agent readiness: honojs/hono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--accent:#9B2C7A;--h2:#1A151E;--ink:#1A151E;--muted:#5E5863;--line:#CCC9CF;--soft:#F1EFF2;--paper:#FFFFFF;--f-head:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;--f-body:"Atkinson Hyperlegible Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#F5F5F4;color:var(--ink);font:8.2pt/1.34 var(--f-body)}
+.sheet{width:210mm;max-width:100%;margin:12px auto;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.page{padding:12mm 13mm 10mm}
+.page+.page{border-top:1px dashed var(--line)}
+h1{font:600 15pt/1.15 var(--f-head);letter-spacing:-.01em;margin:0;white-space:nowrap}
+h2{font:600 8.2pt/1.3 var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--h2);margin:0 0 4px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+h3{font:600 9pt/1.25 var(--f-head);margin:0 0 2px}
+p{margin:0 0 3px}
+code{font:7.6pt/1.3 var(--f-mono);background:var(--soft);padding:0 2px;border-radius:2px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:2px 4px;border-bottom:1px solid #E2E0E4}
+th{font-size:7.4pt;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:7.6pt}
+section{margin-top:5px;break-inside:avoid}
+.top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1.5px solid var(--ink);padding-bottom:6px}
+.top::after{content:"";position:absolute;right:0;bottom:-4.5px;width:3px;height:9px;background:var(--accent)}
+.brandrow{display:flex;align-items:flex-end;gap:5mm}
+.wordmark{display:block;flex:none;width:30mm;height:auto}
+.brand{font:700 9pt var(--f-head);color:var(--accent);letter-spacing:.02em}
+.kind{font:500 7.2pt var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.meta{text-align:right;font-size:7.6pt;color:var(--muted)}
+.meta strong{color:var(--ink)}
+.hero{display:flex;gap:14px;align-items:center;margin-top:6px}
+.grade{flex:none;width:23mm;height:23mm;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.grade .letter{font:700 30pt/1 var(--f-head)}
+.grade .score{font:600 10pt/1 var(--f-mono)}
+.grade .score small{font-size:7pt;font-weight:400;opacity:.85}
+.meter{display:inline-grid;grid-template-columns:repeat(5,5px);gap:1.5px}
+.meter i{height:8px;border:1px solid currentColor}
+.meter i.on{background:currentColor}
+.verdict .label{font:500 7.2pt var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0}
+.verdict .sentence{font:600 11.5pt/1.25 var(--f-head);margin:2px 0 2px}
+.verdict .why{font-size:9pt;line-height:1.3;margin:0 0 4px}
+.verdict .why b{font-weight:600}
+.cap{display:inline-block;border:1.5px solid var(--ink);border-radius:3px;padding:1px 6px;font-weight:600;font-size:8pt}
+.cap.off{border:1px dashed var(--line);color:var(--muted);font-weight:400}
+.demo{display:inline-block;margin-left:6px;font-size:7pt;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--ink);border-radius:2px;padding:0 4px;color:var(--ink);vertical-align:1px}
+.demonote{font-size:7.4pt;color:var(--muted);margin-top:2px}
+.cats table{table-layout:fixed}
+.cats td{border:0;padding:1px 4px;vertical-align:middle}
+.cats .help{font-size:7.4pt;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{position:relative;height:9px;background:var(--paper);border:1px solid #A19CA5;border-radius:2px;overflow:hidden}
+.bar>span{position:absolute;left:0;top:0;bottom:0;border-right:1.5px solid var(--ink)}
+.bar .tick{position:absolute;top:0;bottom:0;border-left:1px dotted #5E5863}
+.badge{display:inline-block;min-width:16px;text-align:center;font:700 8pt var(--f-head);border-radius:2px;padding:0 3px}
+.badge.na{background:#fff;color:var(--muted);border:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.grid2>section{margin-top:5px}
+.costbig{font:600 11.5pt var(--f-head)}
+.scen{table-layout:fixed}
+.scen td,.scen th{padding:1px 3px}
+.gauge{position:relative;height:22px;margin:14px 0 16px}
+.gauge .track{position:absolute;left:0;right:0;top:8px;height:6px;background:var(--soft);border:1px solid #A19CA5}
+.gauge .range{position:absolute;top:6px;height:10px;background:#5E5863;border:1px solid var(--ink)}
+.gauge .capline{position:absolute;top:-2px;height:26px;border-left:2px dashed var(--ink)}
+.gauge .declared{position:absolute;top:2px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--accent);margin-left:-5px}
+.gauge .lbl{position:absolute;font-size:6.8pt;white-space:nowrap;color:var(--ink)}
+.gauge .lbl.t{top:-12px}
+.gauge .lbl.b{top:24px}
+.warn{font-weight:600}
+.warn::before{content:"⚠ "}
+.tools{table-layout:fixed}
+ul{margin:2px 0;padding-left:14px}
+li{margin:1px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.card{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:2px;padding:5px 6px;display:flex;flex-direction:column;gap:3px}
+.card .n{font:700 10pt var(--f-mono);color:var(--accent);margin-right:4px}
+.card .act{font-size:8pt;color:var(--muted)}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:1px 6px;margin:auto 0 0;font-size:7.8pt}
+.card dt{color:var(--muted)}
+.card dd{margin:0;font-weight:600}
+.unseen{border:1.5px dashed var(--ink);border-radius:2px;padding:6px 8px}
+.unseen h2{border:0;padding:0}
+.unseen ol{margin:2px 0 3px;padding-left:16px}
+.declared-tag{display:inline-block;font-size:6.8pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--ink);border-radius:2px;padding:0 3px;vertical-align:1px}
+.answers{table-layout:fixed}
+.answers td{border-bottom:1px dotted var(--line);padding:1px 4px}
+footer{margin-top:6px;padding-top:4px;border-top:1px solid var(--line);font-size:7pt;color:var(--muted)}
+footer strong{color:var(--ink)}
+.st{white-space:nowrap;font-weight:600}
+.appendix table{font-size:7.8pt}
+.appendix h2{margin-top:8px}
+.appendix tr{break-inside:avoid}
+@page{size:A4;margin:10mm 0 10mm}
+@media print{
+  body{background:#fff}
+  .sheet{width:auto;margin:0;box-shadow:none}
+  .page{padding:0 13mm}
+  .page+.page{border:0;break-before:page}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+<section class="page summary" style="margin-top:0">
+<header class="top">
+  <div class="brandrow"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 308 116" role="img" aria-label="Hadru"><title>Hadru</title><path d="M5 0V84M5 56A23 23 0 0 1 51 56V84M95 33A23 23 0 1 0 95 79A23 23 0 1 0 95 33ZM118 28V84M163 33A23 23 0 1 0 163 79A23 23 0 1 0 163 33ZM186 0V84M211 28V84M211 56A23 23 0 0 1 234 33H243M257 28V56A23 23 0 0 0 303 56M303 28V84" fill="none" stroke="#1A151E" style="stroke:var(--wm-ink,#1A151E)" stroke-width="10"/><path d="M0 98H308M1.25 98V108M31.68 98V104M62.1 98V104M92.53 98V104M122.95 98V104M153.38 98V108M183.8 98V104M214.22 98V104M244.65 98V104M275.07 98V104" fill="none" stroke="#1A151E" style="stroke:var(--wm-ink,#1A151E)" stroke-width="2.5"/><path d="M305.5 96.75V116" fill="none" stroke="#9B2C7A" style="stroke:var(--wm-tick,#9B2C7A)" stroke-width="5"/></svg><div><div class="kind">Scan report</div><h1>AI agent readiness</h1></div></div>
+  <div class="meta">Repo <strong>honojs/hono</strong> @ <code>f740898</code><br>Scanned 2026-12-21 · Rules 2026.10</div>
+</header>
+<div class="hero">
+  <div class="grade" style="background:#A76900;color:#FFFFFF" aria-label="Overall grade D">
+    <span class="letter">D</span>
+    <span class="score">62<small>/100</small></span>
+    <span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+  </div>
+  <div class="verdict">
+    <p class="label">Overall grade · confidence: detected</p>
+    <p class="sentence">This project is not yet ready for AI coding agents.</p>
+    <p class="why"><b>Weakest point (Agent context files): </b>AI agents have no reliable guide to the project: they start blind.</p>
+    
+  </div>
+</div>
+<section class="cats"><h2>By category</h2><table><colgroup><col style="width:43mm"><col style="width:62mm"><col><col style="width:8mm"><col style="width:8mm"><col style="width:14mm"><col style="width:14mm"></colgroup><tr><td class="name"><strong>Verification loop</strong></td><td class="help">Can the agent check its own work?</td>
+<td><div class="bar" role="img" aria-label="94/100"><span style="width:94.4%;background:#98DEDD"></span><i class="tick" style="left:60%"></i><i class="tick" style="left:80%"></i></div></td>
+<td class="num"><span class="badge" style="background:#98DEDD;color:#1A151E">A</span></td><td class="num">94</td>
+<td class="num muted small">weight 30</td><td class="muted small">detected</td></tr><tr><td class="name"><strong>Codebase legibility</strong></td><td class="help">Can the code be understood in small pieces?</td>
+<td><div class="bar" role="img" aria-label="72/100"><span style="width:72.2%;background:repeating-linear-gradient(45deg,#9B8F79 0 2px,#fff 2px 4px)"></span><i class="tick" style="left:60%"></i><i class="tick" style="left:80%"></i></div></td>
+<td class="num"><span class="badge" style="background:#9B8F79;color:#1A151E">C</span></td><td class="num">72</td>
+<td class="num muted small">weight 15</td><td class="muted small">detected</td></tr><tr><td class="name"><strong>Agent context files</strong></td><td class="help">Do agents get an accurate project guide?</td>
+<td><div class="bar" role="img" aria-label="0/100"><span style="width:0%;background:radial-gradient(circle,#fff 0 0.9px,transparent 1.1px) 0 0/3px 3px,#6A1C25"></span><i class="tick" style="left:60%"></i><i class="tick" style="left:80%"></i></div></td>
+<td class="num"><span class="badge" style="background:#6A1C25;color:#FFFFFF">F</span></td><td class="num">0</td>
+<td class="num muted small">weight 10</td><td class="muted small">detected</td></tr><tr><td class="name"><strong>Guardrails &amp; security</strong></td><td class="help">Are secrets and risky actions protected?</td>
+<td><div class="bar" role="img" aria-label="54/100"><span style="width:53.8%;background:radial-gradient(circle,#fff 0 0.9px,transparent 1.1px) 0 0/3px 3px,#6A1C25"></span><i class="tick" style="left:60%"></i><i class="tick" style="left:80%"></i></div></td>
+<td class="num"><span class="badge" style="background:#6A1C25;color:#FFFFFF">F</span></td><td class="num">54</td>
+<td class="num muted small">weight 20</td><td class="muted small">detected</td></tr><tr><td class="name"><strong>AI use &amp; governance</strong></td><td class="help">Do written rules govern AI use?</td>
+<td><div class="bar" role="img" aria-label="40/100"><span style="width:40%;background:radial-gradient(circle,#fff 0 0.9px,transparent 1.1px) 0 0/3px 3px,#6A1C25"></span><i class="tick" style="left:60%"></i><i class="tick" style="left:80%"></i></div></td>
+<td class="num"><span class="badge" style="background:#6A1C25;color:#FFFFFF">F</span></td><td class="num">40</td>
+<td class="num muted small">weight 15</td><td class="muted small">detected</td></tr><tr><td class="name"><strong>Cost exposure</strong></td><td class="help">Is AI spend estimated and capped?</td>
+<td><div class="bar" role="img" aria-label="n/a/100"><span style="width:0%;background:transparent"></span><i class="tick" style="left:60%"></i><i class="tick" style="left:80%"></i></div></td>
+<td class="num"><span class="badge na">n/a</span></td><td class="num">n/a</td>
+<td class="num muted small">weight 10</td><td class="muted small">detected</td></tr></table></section>
+<div class="grid2"><div><section><h2>AI tools found</h2><table class="tools"><colgroup><col style="width:21mm"><col><col style="width:25mm"></colgroup><thead><tr><th>Tool</th><th>Files</th><th class="num">AI commits 90 d</th></tr></thead><tbody><tr><td>Claude Code</td><td>—</td><td class="num">3</td></tr><tr><td>Cursor</td><td>—</td><td class="num">1</td></tr></tbody></table><p class="small">Commits with an AI marker: 2% (4/244, 90 days before the last commit).</p><p class="small muted">Absence of evidence is not evidence of absence (attribution can be turned off).</p></section><section><h2>Client governance</h2><p>Scope: not declared (create <code>.hx/policy.yaml</code>)</p><p class="small muted">ISO 27001 pointers for your auditor: A.5.23, A.8.4, A.8.28, A.8.12.</p></section></div><section><h2>Estimated cost (TND/year)</h2><p class="small">Open-source repo (LICENSE + npm package (package.json); 32 authors in 90 days, 26 with a single commit): its 32 contributor(s) are not employees, so the TND exposure is not estimated and the category is n/a. Pass --team-size N to estimate it for your team.</p><p class="small muted">Company card cap (foreign-currency payments): 10,000 TND/year (BCT Circ. 2016-09, to re-verify). 1 USD = 2.9911 TND (BCT via La Presse, 2026-10-22).</p></section></div>
+<section><h2>Top 3 fixes</h2><div class="cards"><div class="card"><h3><span class="n">1</span>Declare the repo scope</h3>
+<p class="act">Create <code>.hx/policy.yaml</code> with <code>scope: client-restricted | internal | open-source</code> and commit it</p>
+<dl><dt>File</dt><dd><code>.hx/policy.yaml</code></dd><dt>Effort</dt><dd>0.1–0.25 h</dd><dt>Gain</dt><dd>+10 pts</dd></dl></div><div class="card"><h3><span class="n">2</span>Give every tool a context file</h3>
+<p class="act">Write a facts-only AGENTS.md and a CLAUDE.md containing <code>@AGENTS.md</code>, then measure it: <code>hadru eval --variants baseline,current</code></p>
+<dl><dt>File</dt><dd><code>AGENTS.md</code> <code>CLAUDE.md</code></dd><dt>Effort</dt><dd>1–2 h</dd><dt>Gain</dt><dd>+11.1 pts</dd></dl></div><div class="card"><h3><span class="n">3</span>Ignore .env and key files</h3>
+<p class="act">Add <code>.env*</code>, <code>*.pem</code>, <code>*.key</code> to .gitignore and untrack committed .env files</p>
+<dl><dt>File</dt><dd><code>.gitignore</code></dd><dt>Effort</dt><dd>0.25–0.5 h</dd><dt>Gain</dt><dd>+2.6 pts</dd></dl></div></div></section>
+<section class="unseen"><h2>What the scan can&#39;t see</h2><p class="small">A repo does not show personal AI accounts, paid subscriptions or client contract clauses. Answer these questions, then scan again:</p><ol class="small"><li>How many developers are on the team?</li><li>Which AI tools are used, and how are they paid for?</li><li>Does any client contract restrict or regulate AI use?</li><li>May code or client data be sent to US AI providers?</li><li>Current monthly AI spend, if known (TND)?</li></ol><p class="small"><code>hadru scan init-answers</code> writes the template, then <code>hadru scan &lt;repo&gt; --answers answers.yaml</code>.</p></section>
+<footer><p>Method: deterministic checks on files and git history, without running the code. Weights v1 (opinion, not calibrated). Not a certification. Scanned <strong>2026-12-21</strong> · hadru 0.1.0 · Rules 2026.10 (2026-10-28) · <strong>Offline, nothing sent.</strong> · Generated by hadru scan</p></footer>
+</section>
+<section class="page appendix"><header class="top"><div class="brandrow"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 308 116" role="img" aria-label="Hadru"><title>Hadru</title><path d="M5 0V84M5 56A23 23 0 0 1 51 56V84M95 33A23 23 0 1 0 95 79A23 23 0 1 0 95 33ZM118 28V84M163 33A23 23 0 1 0 163 79A23 23 0 1 0 163 33ZM186 0V84M211 28V84M211 56A23 23 0 0 1 234 33H243M257 28V56A23 23 0 0 0 303 56M303 28V84" fill="none" stroke="#1A151E" style="stroke:var(--wm-ink,#1A151E)" stroke-width="10"/><path d="M0 98H308M1.25 98V108M31.68 98V104M62.1 98V104M92.53 98V104M122.95 98V104M153.38 98V108M183.8 98V104M214.22 98V104M244.65 98V104M275.07 98V104" fill="none" stroke="#1A151E" style="stroke:var(--wm-ink,#1A151E)" stroke-width="2.5"/><path d="M305.5 96.75V116" fill="none" stroke="#9B2C7A" style="stroke:var(--wm-tick,#9B2C7A)" stroke-width="5"/></svg><div><h1>Appendix: every check</h1></div></div><div class="meta">Repo <strong>honojs/hono</strong> @ <code>f740898</code></div></header>
+<h2>Appendix: every check</h2><table><thead><tr><th>Id</th><th>Check</th><th>Status</th><th class="num">Score</th><th>Detail</th><th>Source</th></tr></thead><tbody><tr><td>A1</td><td>Test framework and test files</td><td class="st">✓ pass</td><td class="num">10</td><td>171 test files</td><td class="small"><a href="https://arxiv.org/pdf/2609.09133">arxiv.org</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>A2</td><td>One command each for test, build, lint</td><td class="st">✓ pass</td><td class="num">10</td><td>test, build and lint defined</td><td class="small"><a href="https://factory.com/news/agent-readiness">factory.com</a><br><span class="muted">2026-01-20</span></td></tr><tr><td>A3</td><td>CI runs tests and lint on PRs</td><td class="st">✓ pass</td><td class="num">10</td><td>Tests and lint on every PR · <code>.github/workflows/autofix.yml</code> <code>.github/workflows/ci-adapters.yml</code></td><td class="small"><a href="https://arxiv.org/abs/2601.15195">arxiv.org</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>A4</td><td>Type checking enforced</td><td class="st">✓ pass</td><td class="num">10</td><td>Strict TypeScript, checked in CI · <code>tsconfig.build.json</code> <code>tsconfig.spec.json</code></td><td class="small"><a href="https://arxiv.org/abs/2504.09246">arxiv.org</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>A5</td><td>Linter and formatter, enforced in CI or pre-commit</td><td class="st">✓ pass</td><td class="num">10</td><td>Configured and enforced · <code>adapters/deno/deno.json</code> <code>adapters/netlify/deno.json</code></td><td class="small"><a href="https://factory.com/news/agent-readiness">factory.com</a><br><span class="muted">2026-01-20</span></td></tr><tr><td>A6</td><td>Test suite speed (--exec)</td><td class="st">– n/a</td><td class="num">n/a</td><td>Measured only with --exec</td><td class="small"><a href="https://www.damiangalarza.com/posts/2026-03-25-four-patterns-that-separate-agent-ready-codebases/">damiangalarza.com</a><br><span class="muted">2026-03-25</span></td></tr><tr><td>A7</td><td>Coverage configured</td><td class="st">✓ pass</td><td class="num">10</td><td>Coverage configured · <code>codecov.yml</code></td><td class="small"><a href="https://www.damiangalarza.com/posts/2026-03-25-four-patterns-that-separate-agent-ready-codebases/">damiangalarza.com</a><br><span class="muted">2026-03-25</span></td></tr><tr><td>A8</td><td>Reproducible agent environment</td><td class="st">◐ partial</td><td class="num">5</td><td>Lockfile and pinned versions, no container · <code>.tool-versions</code> <code>pnpm-lock.yaml</code></td><td class="small"><a href="https://arxiv.org/abs/2507.09063">arxiv.org</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>B1</td><td>Large files</td><td class="st">◐ partial</td><td class="num">5</td><td>18 files &gt; 1,000 lines (4.3%) · <code>src/types.test.ts</code> <code>src/jsx/dom/index.test.tsx</code></td><td class="small"><a href="https://arxiv.org/abs/2505.23419">arxiv.org</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>B2</td><td>Hotspots (churn × size)</td><td class="st">– n/a</td><td class="num">n/a</td><td>Partial clone (blob:none): file history is not local and nothing is downloaded</td><td class="small"><a href="https://codescene.com/hubfs/whitepapers/AI-Ready-Code-How-Code-Health-Determines-AI-Performance.pdf">codescene.com</a><br><span class="muted">2026-03-05</span></td></tr><tr><td>B3</td><td>Long functions</td><td class="st">✓ pass</td><td class="num">10</td><td>7 function(s) &gt; 100 lines (1.4%, tests excluded, estimate) · <code>src/jsx/dom/render.ts</code> <code>src/router/linear-router/router.ts</code></td><td class="small"><a href="https://arxiv.org/abs/2505.23419">arxiv.org</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>B4</td><td>Monorepo legibility (per-package docs)</td><td class="st">✓ pass</td><td class="num">10</td><td>9/9 packages documented</td><td class="small"><a href="https://github.com/kodustech/agent-readiness">github.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>B5</td><td>README with setup and run instructions</td><td class="st">✓ pass</td><td class="num">10</td><td>README with commands · <code>README.md</code></td><td class="small"><a href="https://github.com/kodustech/agent-readiness">github.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>B6</td><td>Decisions recorded</td><td class="st">✗ fail</td><td class="num">0</td><td>No recorded decisions</td><td class="small"><a href="https://news.ycombinator.com/item?id=47419038">news.ycombinator.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>B7</td><td>Runtime versions not end-of-life</td><td class="st">✓ pass</td><td class="num">10</td><td>Supported versions · <code>.tool-versions</code></td><td class="small"><a href="https://context7.com/guides/why-ai-coding-agents-use-outdated-apis">context7.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>C1</td><td>Each AI tool in use can see a context file</td><td class="st">✗ fail</td><td class="num">0</td><td>No context file anywhere</td><td class="small"><a href="https://code.claude.com/docs/en/memory">code.claude.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>C2</td><td>Commands in context files exist</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://github.com/agent-sh/agnix">github.com</a><br><span class="muted">2026-10-27</span></td></tr><tr><td>C3</td><td>Paths referenced exist</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://github.com/agent-sh/agnix">github.com</a><br><span class="muted">2026-10-27</span></td></tr><tr><td>C4</td><td>Length within vendor guidance</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://code.claude.com/docs/en/memory">code.claude.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>C5</td><td>Facts over invented rules</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://arxiv.org/abs/2602.11988">arxiv.org</a><br><span class="muted">2026-02-12</span></td></tr><tr><td>C6</td><td>No conflicts between files</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://github.com/agent-sh/agnix">github.com</a><br><span class="muted">2026-10-27</span></td></tr><tr><td>C7</td><td>Context files are fresh</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://arxiv.org/abs/2610.32578">arxiv.org</a><br><span class="muted">2026-10-23</span></td></tr><tr><td>C8</td><td>Not an unedited AI-generated file</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://arxiv.org/abs/2602.11988">arxiv.org</a><br><span class="muted">2026-02-12</span></td></tr><tr><td>C9</td><td>No hidden or injected content</td><td class="st">– n/a</td><td class="num">n/a</td><td>No context file</td><td class="small"><a href="https://genai.owasp.org">genai.owasp.org</a><br><span class="muted">2025-12-09</span></td></tr><tr><td>D1</td><td>No secrets in tree or history</td><td class="st">✓ pass</td><td class="num">10</td><td>No secret in the tree (history not read: partial clone) · gitleaks not installed: built-in rules only</td><td class="small"><a href="https://dev.to/gitguardian/the-state-of-secrets-sprawl-2026-ai-service-leaks-surge-81-and-29m-secrets-hit-public-github-2bgj">dev.to</a><br><span class="muted">2026-03</span></td></tr><tr><td>D2</td><td><code>.env</code> and key files ignored</td><td class="st">◐ partial</td><td class="num">5</td><td>.env ignored, not *.pem/*.key · <code>.gitignore</code></td><td class="small"><a href="https://dev.to/gitguardian/the-state-of-secrets-sprawl-2026-ai-service-leaks-surge-81-and-29m-secrets-hit-public-github-2bgj">dev.to</a><br><span class="muted">2026-03</span></td></tr><tr><td>D3</td><td>Claude Code project settings safe</td><td class="st">◐ partial</td><td class="num">5</td><td>No .claude/settings.json: no deny rules · <code>.claude/settings.json</code></td><td class="small"><a href="https://code.claude.com/docs/en/permission-modes">code.claude.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>D4</td><td>Codex project config safe</td><td class="st">– n/a</td><td class="num">n/a</td><td>No .codex/config.toml</td><td class="small"><a href="https://learn.chatgpt.com/docs/agent-approvals-security">learn.chatgpt.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>D5</td><td>MCP servers declared safely</td><td class="st">– n/a</td><td class="num">n/a</td><td>No MCP config</td><td class="small"><a href="https://genai.owasp.org">genai.owasp.org</a><br><span class="muted">2025-12-09</span></td></tr><tr><td>D6</td><td>Hooks enforce what text only asks</td><td class="st">✗ fail</td><td class="num">0</td><td>No blocking hook or secret scan</td><td class="small"><a href="https://code.claude.com/docs/en/memory">code.claude.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>D7</td><td>AI agent config files are owned</td><td class="st">– n/a</td><td class="num">n/a</td><td>No AI config</td><td class="small"><a href="https://factory.com/news/agent-readiness">factory.com</a><br><span class="muted">2026-01-20</span></td></tr><tr><td>D8</td><td>CI agents can&#39;t be hijacked</td><td class="st">– n/a</td><td class="num">n/a</td><td>No AI agent in CI</td><td class="small"><a href="https://genai.owasp.org">genai.owasp.org</a><br><span class="muted">2025-12-09</span></td></tr><tr><td>D9</td><td>AI ignore/exclusion files</td><td class="st">✗ fail</td><td class="num">0</td><td>0/2 tools with exclusions · <code>.cursorignore</code> <code>.claude/settings.json</code></td><td class="small"><a href="https://cursor.com/docs/enterprise/security-hardening">cursor.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>E3</td><td>Written AI policy in repo</td><td class="st">✓ pass</td><td class="num">10</td><td>AI section in docs/CONTRIBUTING.md · <code>docs/CONTRIBUTING.md</code></td><td class="small"><a href="https://iso42k.com/eu-ai-act-and-iso-42001">iso42k.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>E4</td><td>Repo scope declared (.hx/policy.yaml)</td><td class="st">✗ fail</td><td class="num">0</td><td>Scope not declared</td><td class="small"><a href="https://iso42k.com/eu-ai-act-and-iso-42001">iso42k.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>E5</td><td>Scope respected</td><td class="st">– n/a</td><td class="num">n/a</td><td>Scope not declared</td><td class="small"><a href="https://iso42k.com/eu-ai-act-and-iso-42001">iso42k.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>E6</td><td>Attribution policy consistent</td><td class="st">– n/a</td><td class="num">n/a</td><td>No attribution rule</td><td class="small"><a href="https://www.ssw.com.au/rules/attribute-ai-assisted-commits-with-co-authors">ssw.com.au</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>E7</td><td>Org-managed settings (--machine)</td><td class="st">– n/a</td><td class="num">n/a</td><td>Needs --machine (not available yet)</td><td class="small"><a href="https://code.claude.com/docs/en/permission-modes">code.claude.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>F3</td><td>Context weight per session</td><td class="st">– n/a</td><td class="num">n/a</td><td>Open-source repo (LICENSE + npm package (package.json)): contributors are not staff. Pass --team-size N to estimate</td><td class="small"><a href="https://arxiv.org/abs/2602.11988">arxiv.org</a><br><span class="muted">2026-02-12</span></td></tr><tr><td>F4</td><td>Spend controls present</td><td class="st">– n/a</td><td class="num">n/a</td><td>Open-source repo (LICENSE + npm package (package.json)): contributors are not staff. Pass --team-size N to estimate</td><td class="small"><a href="https://code.claude.com/docs/en/costs">code.claude.com</a><br><span class="muted">2026-10-28</span></td></tr><tr><td>F5</td><td>Estimated annual exposure vs card cap</td><td class="st">– n/a</td><td class="num">n/a</td><td>Open-source repo (LICENSE + npm package (package.json)): contributors are not staff. Pass --team-size N to estimate</td><td class="small"><a href="https://code.claude.com/docs/en/costs">code.claude.com</a><br><span class="muted">2026-10-28</span></td></tr></tbody></table>
+<h2>Price and rate sources</h2><ul class="small"><li>1 USD = 2.9911 TND (BCT via La Presse, 2026-10-22). Company card cap (foreign-currency payments): 10,000 TND/year (BCT Circ. 2016-09, to re-verify).</li></ul>
+<footer><p>Method: deterministic checks on files and git history, without running the code. Weights v1 (opinion, not calibrated). Not a certification. Scanned <strong>2026-12-21</strong> · hadru 0.1.0 · Rules 2026.10 (2026-10-28) · <strong>Offline, nothing sent.</strong> · Generated by hadru scan</p></footer></section>
+</main>
+</body>
+</html>
