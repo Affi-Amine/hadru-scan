@@ -1,0 +1,57 @@
+{
+  "name": "hadru-scan",
+  "version": "0.1.0",
+  "description": "Offline, deterministic repo scanner: how ready is a codebase for AI coding agents? One-page A–F scorecard (EN/FR) and scan.json.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "hadru-scan": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/scan/index.d.ts",
+      "default": "./dist/scan/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/test-helpers.*",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.1.0",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "copilot",
+    "cursor",
+    "scanner",
+    "supply-chain",
+    "readiness",
+    "cli"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "scan": "tsx src/cli/index.ts"
+  },
+  "dependencies": {
+    "commander": "^14.0.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.3",
+    "@types/node": "^20.19.0",
+    "tsx": "^4.23.0",
+    "typescript": "~5.9",
+    "vitest": "^3.2.4"
+  }
+}
