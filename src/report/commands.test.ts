@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ScanReport } from "../core/index.js";
 import { baseReport } from "../cli/test-helpers.js";
+import type { ScanReport } from "../core/index.js";
 import { answersTemplate } from "../scan/index.js";
 import { renderScorecard } from "./scorecard.js";
 import { renderScorecardHtml } from "./scorecard-html.js";
