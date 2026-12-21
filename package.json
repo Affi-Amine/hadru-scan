@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Offline, deterministic repo scanner: how ready is a codebase for AI coding agents? One-page A–F scorecard (EN/FR) and scan.json.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Affi-Amine/hadru-scan.git"
+  },
+  "homepage": "https://github.com/Affi-Amine/hadru-scan#readme",
+  "bugs": {
+    "url": "https://github.com/Affi-Amine/hadru-scan/issues"
+  },
   "type": "module",
   "bin": {
     "hadru-scan": "./dist/cli/index.js"
@@ -41,7 +49,8 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "scan": "tsx src/cli/index.ts",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "commander": "^14.0.3",
