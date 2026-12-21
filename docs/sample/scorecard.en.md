@@ -52,14 +52,14 @@ A repo does not show personal AI accounts, paid subscriptions or client contract
 4. May code or client data be sent to US AI providers?
 5. Current monthly AI spend, if known (TND)?
 
-`hadru scan init-answers` writes the template, then `hadru scan <repo> --answers answers.yaml`.
+`hadru-scan init-answers` writes the template, then `hadru-scan <repo> --answers answers.yaml`.
 
 ## Top 3 fixes
 
 | # | Action | File | Effort | Gain |
 | --- | --- | --- | --- | --- |
 | 1 | **Declare the repo scope.** Create `.hx/policy.yaml` with `scope: client-restricted \| internal \| open-source` and commit it | `.hx/policy.yaml` | 0.1–0.25 h | +10 |
-| 2 | **Give every tool a context file.** Write a facts-only AGENTS.md and a CLAUDE.md containing `@AGENTS.md`, then measure it: `hadru eval --variants baseline,current` | `AGENTS.md`, `CLAUDE.md` | 1–2 h | +11.1 |
+| 2 | **Give every tool a context file.** Write a facts-only AGENTS.md and a CLAUDE.md containing `@AGENTS.md`, then re-run `hadru-scan .` to see the new grade | `AGENTS.md`, `CLAUDE.md` | 1–2 h | +11.1 |
 | 3 | **Ignore .env and key files.** Add `.env*`, `*.pem`, `*.key` to .gitignore and untrack committed .env files | `.gitignore` | 0.25–0.5 h | +2.6 |
 
 ---

@@ -94,7 +94,7 @@ export const L = {
     cantSeeIntro:
       "Un dépôt ne montre ni les comptes IA personnels, ni les abonnements payés, ni les clauses des contrats clients. Répondez à ces questions, puis relancez le scan :",
     cantSeeHow:
-      "`hadru scan init-answers` écrit le modèle, puis `hadru scan <dépôt> --answers answers.yaml`.",
+      "`hadru-scan init-answers` écrit le modèle, puis `hadru-scan <dépôt> --answers answers.yaml`.",
     answersTitle: "Réponses déclarées",
     answersNote:
       "Déclarées par l'entreprise, non vérifiées dans le dépôt. Les constats qui en dépendent sont marqués « déclaré ».",
@@ -151,7 +151,7 @@ export const L = {
     fixes: "3 actions prioritaires",
     fixCols: ["#", "Action", "Fichier", "Effort", "Gain"],
     capLifted: "plafond levé",
-    measure: "puis mesurer : `hadru eval --variants baseline,current`",
+    measure: "puis relancez `hadru-scan .` pour voir la nouvelle note",
     noFixes: "Aucune action prioritaire.",
     method:
       "Méthode : déterministe, hors ligne, aucune donnée envoyée. Pondérations v1 (opinion, non validées). Pas une certification. Sources et dates : `scan.json` → `findings[].rule`.",
@@ -248,7 +248,7 @@ export const L = {
     cantSeeIntro:
       "A repo does not show personal AI accounts, paid subscriptions or client contract clauses. Answer these questions, then scan again:",
     cantSeeHow:
-      "`hadru scan init-answers` writes the template, then `hadru scan <repo> --answers answers.yaml`.",
+      "`hadru-scan init-answers` writes the template, then `hadru-scan <repo> --answers answers.yaml`.",
     answersTitle: "Declared answers",
     answersNote:
       "Declared by the company, not verified in the repo. Findings that depend on them are marked “declared”.",
@@ -304,7 +304,7 @@ export const L = {
     fixes: "Top 3 fixes",
     fixCols: ["#", "Action", "File", "Effort", "Gain"],
     capLifted: "cap lifted",
-    measure: "then measure it: `hadru eval --variants baseline,current`",
+    measure: "then re-run `hadru-scan .` to see the new grade",
     noFixes: "No priority fix.",
     method:
       "Method: deterministic, offline, nothing sent. Weights v1 (opinion, not validated). Not a certification. Sources and dates: `scan.json` → `findings[].rule`.",

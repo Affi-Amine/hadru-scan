@@ -56,7 +56,7 @@ export const NEUTRAL_ACCENT = "#334155";
 export const DEFAULT_BRAND: Brand = { kind: "hadru", name: "Hadru", accent: HADRU.purple };
 export const NO_BRAND: Brand = { kind: "none", name: "", accent: NEUTRAL_ACCENT };
 /** Tool credit in report footers. */
-export const GENERATED_BY = "hadru scan";
+export const GENERATED_BY = "hadru-scan";
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c] as string);

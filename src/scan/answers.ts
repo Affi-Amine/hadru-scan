@@ -25,14 +25,14 @@ export const restrictsAi = (c: ClientAiClause | null | undefined) => c === "bann
 
 /** Commented, bilingual template written by `hx scan init-answers`. Empty values mean "not answered". */
 export function answersTemplate(): string {
-  return `# hadru scan: réponses du CTO / CTO answers
+  return `# hadru-scan : réponses du CTO / CTO answers
 #
 # FR : ce que le scan d'un dépôt ne peut pas voir. Remplissez ce que vous savez, laissez vide le reste,
-#      puis lancez : hadru scan <dépôt> --answers answers.yaml
+#      puis lancez : hadru-scan <dépôt> --answers answers.yaml
 #      Les constats tirés de ce fichier sont marqués « déclaré » dans le rapport.
 #      Ce fichier reste sur votre machine ; rien n'est envoyé.
 # EN : what a repo scan cannot see. Fill in what you know, leave the rest empty,
-#      then run: hadru scan <repo> --answers answers.yaml
+#      then run: hadru-scan <repo> --answers answers.yaml
 #      Findings built from this file are marked "declared" in the report.
 #      This file stays on your machine; nothing is sent.
 
