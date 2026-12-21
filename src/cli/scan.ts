@@ -3,6 +3,7 @@ import { join, relative, resolve } from "node:path";
 import {
   ConfigError,
   type FxRate,
+  type Grade,
   loadScanAnswers,
   type ScanAnswers,
   type ScanReport,
@@ -17,6 +18,7 @@ import {
 } from "../report/index.js";
 import { answersTemplate, DEFAULT_FX, findRepos, isRepoRoot, scan, scanPortfolio } from "../scan/index.js";
 import { findChrome, htmlToPdf, PDF_HELP } from "./pdf.js";
+import { renderTerminal, useColor } from "./terminal.js";
 
 export type ScanFormat = "md" | "html" | "pdf";
 
@@ -33,10 +35,34 @@ export interface ScanCliOptions {
   brand?: Partial<Brand>;
   /** `--no-gitleaks` sets false: built-in secret rules only, even when gitleaks is on PATH. */
   gitleaks?: boolean;
+  /** `--ci`: plain output, exit 1 below `minGrade`. */
+  ci?: boolean;
+  /** `--min-grade` (default C): the --ci threshold. */
+  minGrade?: Grade;
+  /** `--markdown`: print the Markdown scorecard instead of the summary. */
+  markdown?: boolean;
+}
+
+const GRADE_RANK: Record<Grade, number> = { A: 4, B: 3, C: 2, D: 1, F: 0 };
+
+/** True when grade `g` is strictly worse than `min`. */
+export function gradeBelow(g: Grade, min: Grade): boolean {
+  return GRADE_RANK[g] < GRADE_RANK[min];
+}
+
+/** `--ci`: fail (exit 1) when the grade is below the threshold. */
+function ciGate(grade: Grade, opts: ScanCliOptions): void {
+  if (!opts.ci) return;
+  const min = opts.minGrade ?? "C";
+  if (!gradeBelow(grade, min)) return;
+  console.error(`hadru-scan: grade ${grade} is below --min-grade ${min}`);
+  process.exitCode = 1;
 }
 
 const LANGS = ["fr", "en"] as const;
 const rel = (p: string) => relative(process.cwd(), p) || ".";
+/** Relative when inside the current directory, absolute otherwise (no `../../..` chains). */
+const shown = (p: string) => (rel(p).startsWith("..") ? p : rel(p));
 
 /**
  * `--brand "Acme Conseil,#0f766e"`: a name, optionally followed by a comma and a `#rrggbb` accent
@@ -142,19 +168,30 @@ export async function scanCommand(path: string, opts: ScanCliOptions): Promise<v
       `Wrote ${rel(dir)}/portfolio.{json,fr.md,en.md${html ? ",fr.html,en.html" : ""}} and one scorecard per repo`,
     );
     if (opts.format === "pdf") await writePdfs([join(dir, `portfolio.${opts.lang}.html`)], opts.lang);
+    const worst = portfolio.rows.reduce<Grade>((w, row) => (gradeBelow(row.grade, w) ? row.grade : w), "A");
+    ciGate(worst, opts);
     return;
   }
 
   const report = await scan(root, base);
   const dir = join(resolve(opts.out), report.scanId);
   const written = await writeScan(dir, report, opts);
-  console.log(renderScorecard(report, { lang: opts.lang }));
+  console.log(
+    opts.markdown
+      ? renderScorecard(report, { lang: opts.lang })
+      : renderTerminal(report, {
+          lang: opts.lang,
+          color: useColor(process.env, process.stdout.isTTY ?? false, !!opts.ci),
+          reportDir: shown(dir),
+        }),
+  );
   console.error(`Wrote ${rel(dir)}/${written.join(", ")}`);
   if (opts.format === "pdf")
     await writePdfs(
       LANGS.map((l) => join(dir, `scorecard.${l}.html`)),
       opts.lang,
     );
+  ciGate(report.overall.grade, opts);
 }
 
 /** `hadru-scan init-answers [file]`: writes the commented FR/EN questionnaire. Never overwrites without --force. */

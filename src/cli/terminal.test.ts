@@ -69,6 +69,17 @@ describe("renderTerminal", () => {
     expect(out).toContain("Full report → .hx/scans/x");
   });
 
+  it("rounds fractional scores like the scorecard", () => {
+    const r = report();
+    r.overall.score = 39.9;
+    r.categories[0] = { ...(r.categories[0] as ScanReport["categories"][number]), score: 55.6 };
+    const out = renderTerminal(r, { lang: "en", color: false });
+    expect(out).toContain("40/100");
+    expect(out).not.toContain("39.9");
+    expect(out).not.toContain("55.6");
+    expect(out).toContain("██████░░░░   56");
+  });
+
   it("no ANSI when color is false", () => {
     expect(renderTerminal(report(), { lang: "en", color: false })).not.toContain(`${ESC}[`);
   });

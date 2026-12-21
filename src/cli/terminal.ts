@@ -55,7 +55,7 @@ export function renderTerminal(r: ScanReport, opts: TerminalOptions): string {
 
   const g = r.overall.grade;
   const { verdict } = headline(r, opts.lang);
-  lines.push(` ${tint(g)(p.bold(` ${g} `))}  ${p.bold(`${r.overall.score}/100`)}   ${verdict}`);
+  lines.push(` ${tint(g)(p.bold(` ${g} `))}  ${p.bold(`${Math.round(r.overall.score)}/100`)}   ${verdict}`);
   lines.push(p.dim("─".repeat(WIDTH)));
 
   const names = r.categories.map((c) => m.cats[c.category]);
@@ -63,7 +63,7 @@ export function renderTerminal(r: ScanReport, opts: TerminalOptions): string {
   r.categories.forEach((c, i) => {
     const filled = c.score === null ? 0 : Math.round(c.score / 10);
     const bar = "█".repeat(filled) + "░".repeat(BAR - filled);
-    const score = c.score === null ? "n/a" : String(c.score);
+    const score = c.score === null ? "n/a" : String(Math.round(c.score));
     lines.push(
       ` ${(names[i] ?? "").padEnd(pad)}  ${tint(c.grade)(bar)}  ${score.padStart(3)}  ${tint(c.grade)(c.grade ?? "")}`,
     );

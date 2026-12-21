@@ -47,11 +47,19 @@ export function buildProgram(): Command {
       'HTML/PDF branding: default Hadru; "Name,#rrggbb" for white-label; "none" for a neutral report',
       parseBrand,
     )
+    .option("--ci", "CI mode: plain output, exit 1 when the grade is below --min-grade", false)
+    .addOption(
+      new Option("--min-grade <grade>", "with --ci: fail below this grade")
+        .choices(["A", "B", "C", "D", "F"])
+        .default("C"),
+    )
+    .option("--markdown", "print the Markdown scorecard instead of the summary", false)
     .addHelpText(
       "after",
       `
 Examples:
-  hadru-scan .                    read-only, offline; writes .hx/scans/<scanId>/
+  npx hadru-scan .                read-only, offline; writes .hx/scans/<scanId>/
+  hadru-scan . --ci --min-grade B fail the build below B
   hadru-scan ~/work               one row per repo found in ~/work
   hadru-scan . --team-size 8      cost for 8 developers instead of the git estimate
   hadru-scan init-answers         write answers.yaml (questions the repo can't answer)
