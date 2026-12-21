@@ -1,0 +1,78 @@
+import type { ScanReport } from "../core/index.js";
+
+/** Minimal report for CLI tests (copied from src/report/scorecard.test.ts). */
+export const baseReport: ScanReport = {
+  schemaVersion: 1,
+  scanId: "20261028-100000-acme",
+  generatedAt: "2026-10-28T10:00:00.000Z",
+  hxVersion: "0.0.0",
+  rulePack: { version: "2026.10", date: "2026-10-28" },
+  repo: {
+    name: "acme",
+    headCommit: "abcdef1234567",
+    git: true,
+    scope: "internal",
+    languages: { TypeScript: 3 },
+  },
+  options: { exec: false, machine: false, lang: "fr" },
+  overall: { score: 71, uncappedScore: 71, grade: "C", confidence: "detected", capsApplied: [] },
+  categories: [
+    { category: "verification", weight: 30, score: 82, grade: "B", confidence: "detected" },
+    { category: "guardrails", weight: 20, score: 48, grade: "F", confidence: "detected" },
+    { category: "cost", weight: 10, score: null, grade: null, confidence: "detected" },
+  ],
+  findings: [],
+  inventory: {
+    tools: [{ tool: "claude-code", files: ["CLAUDE.md"], ciBots: [], aiMarkedCommits90d: 2 }],
+    contextFiles: [],
+    mcpServers: [],
+    history: {
+      available: true,
+      windowEnd: "2026-10-28T00:00:00.000Z",
+      commits90d: 10,
+      aiMarkedCommits90d: 2,
+      activeAuthors90d: 12,
+      regularAuthors90d: 9,
+      singleCommitAuthors90d: 1,
+      aiAuthors90d: 3,
+    },
+    secrets: [],
+  },
+  cost: {
+    activeAuthors90d: 12,
+    teamSize: 12,
+    teamSizeSource: "flag",
+    openSource: null,
+    adoptionShareLowerBound: 0.25,
+    fx: { tndPerUsd: 2.9911, date: "2026-10-22", source: "BCT" },
+    cardCapTnd: 10000,
+    cardCapSource: "BCT Circ. 2016-09",
+    scenarios: [
+      {
+        id: "agentic-typical",
+        label: { fr: "Agentique, typique", en: "Agentic, typical" },
+        usdPerDevMonth: [150, 250],
+        sourceUrl: "https://code.claude.com/docs/en/costs",
+        sourceDate: "2026-10-28",
+        tndPerYear: [64608, 107680],
+        capMultiple: [6.46, 10.77],
+      },
+    ],
+    declaredSpend: null,
+  },
+  topFixes: [
+    {
+      id: "fix-a3",
+      checkIds: ["A3"],
+      category: "verification",
+      title: { fr: "Faire tourner tests + lint en CI", en: "Run tests + lint in CI" },
+      action: { fr: "Créer un workflow", en: "Add a workflow" },
+      paths: [".github/workflows/ci.yml"],
+      effortHours: [1, 2],
+      pointsGained: 9,
+      removesCap: false,
+      measureWithEval: false,
+    },
+  ],
+  answers: null,
+};
