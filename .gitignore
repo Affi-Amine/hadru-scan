@@ -1,5 +1,8 @@
 node_modules/
 dist/
-.hx/
+.hx/scans/
 *.tsbuildinfo
 coverage/
+.env
+.env.*
+.claude/settings.local.json
