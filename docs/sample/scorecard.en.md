@@ -1,6 +1,6 @@
 # AI agent readiness: honojs/hono
 
-`honojs/hono` @ `f740898` · scanned 2026-12-21 · hadru 0.1.0 · rules 2026.10 · offline, nothing sent
+`honojs/hono` @ `f740898` · scanned 2026-12-22 · hadru 0.1.0 · rules 2026.10 · offline, nothing sent
 
 ## Overall grade: D · 62/100
 
@@ -59,7 +59,7 @@ A repo does not show personal AI accounts, paid subscriptions or client contract
 | # | Action | File | Effort | Gain |
 | --- | --- | --- | --- | --- |
 | 1 | **Declare the repo scope.** Create `.hx/policy.yaml` with `scope: client-restricted \| internal \| open-source` and commit it | `.hx/policy.yaml` | 0.1–0.25 h | +10 |
-| 2 | **Give every tool a context file.** Write a facts-only AGENTS.md and a CLAUDE.md containing `@AGENTS.md`, then re-run `hadru-scan .` to see the new grade | `AGENTS.md`, `CLAUDE.md` | 1–2 h | +11.1 |
+| 2 | **Give every tool a context file.** Write a facts-only AGENTS.md and a CLAUDE.md containing `@AGENTS.md`, then scan again to see the new score | `AGENTS.md`, `CLAUDE.md` | 1–2 h | +11.1 |
 | 3 | **Ignore .env and key files.** Add `.env*`, `*.pem`, `*.key` to .gitignore and untrack committed .env files | `.gitignore` | 0.25–0.5 h | +2.6 |
 
 ---

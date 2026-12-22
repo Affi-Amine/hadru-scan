@@ -49,9 +49,9 @@ export function buildProgram(): Command {
     )
     .option("--ci", "CI mode: plain output, exit 1 when the grade is below --min-grade", false)
     .addOption(
-      new Option("--min-grade <grade>", "with --ci: fail below this grade")
-        .choices(["A", "B", "C", "D", "F"])
-        .default("C"),
+      new Option("--min-grade <grade>", "fail below this grade (default with --ci: C); implies --ci").choices(
+        ["A", "B", "C", "D", "F"],
+      ),
     )
     .option("--markdown", "print the Markdown scorecard instead of the summary", false)
     .addHelpText(

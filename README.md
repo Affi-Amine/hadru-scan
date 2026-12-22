@@ -1,6 +1,6 @@
 # hadru-scan
 
-**How ready is your codebase for AI coding agents?** One command gives you an A–F grade, the weakest spots, and the three fixes that raise the grade the most.
+**How ready is your codebase for AI coding agents?** One command gives you an A–F grade, the weakest spots, and up to three fixes with the best gain for the effort.
 
 ```bash
 npx hadru-scan .
@@ -75,7 +75,7 @@ The scan is **deterministic**: the same commit with the same flags gives an iden
 --no-gitleaks          built-in secret rules only
 --brand "Name,#hex"    white-label HTML/PDF, or --brand none
 --ci                   plain output; exit 1 when the grade is below --min-grade
---min-grade A|B|C|D|F  threshold for --ci (default C); a portfolio uses its worst repo
+--min-grade A|B|C|D|F  threshold (default C with --ci); implies --ci; a portfolio uses its worst repo
 --markdown             print the full Markdown scorecard instead of the summary
 ```
 

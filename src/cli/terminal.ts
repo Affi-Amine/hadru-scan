@@ -80,6 +80,7 @@ export function renderTerminal(r: ScanReport, opts: TerminalOptions): string {
     });
   }
 
-  if (opts.reportDir) lines.push("", p.dim(` ${t.full} ${opts.reportDir}`));
+  // The path gets its own line: it is copied, so it is never truncated.
+  if (opts.reportDir) lines.push("", p.dim(` ${t.full}`), ` ${opts.reportDir}`);
   return `${lines.join("\n")}\n`;
 }

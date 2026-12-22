@@ -66,7 +66,7 @@ describe("renderTerminal", () => {
 
   it("shows the report path when given", () => {
     const out = renderTerminal(report(), { lang: "en", color: false, reportDir: ".hx/scans/x" });
-    expect(out).toContain("Full report → .hx/scans/x");
+    expect(out).toContain("Full report →\n .hx/scans/x");
   });
 
   it("rounds fractional scores like the scorecard", () => {
@@ -94,6 +94,19 @@ describe("renderTerminal", () => {
     const out = renderTerminal(r, { lang: "en", color: true });
     for (const line of out.split("\n")) expect(strip(line).length).toBeLessThanOrEqual(100);
     expect(out.split("\n")[0]).toContain("…");
+  });
+
+  it("report path is never truncated and never widens a line past 100 columns", () => {
+    const dir = `.hx/scans/20261222-000000-${"x".repeat(90)}`;
+    const out = renderTerminal(report(), { lang: "en", color: false, reportDir: dir });
+    expect(out).toContain(dir);
+    for (const line of out.split("\n")) if (!line.includes(dir)) expect(line.length).toBeLessThanOrEqual(100);
+    expect(
+      out
+        .split("\n")
+        .find((l) => l.includes(dir))
+        ?.trim(),
+    ).toBe(dir);
   });
 
   it("french labels", () => {

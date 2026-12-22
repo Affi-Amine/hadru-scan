@@ -37,7 +37,7 @@ export interface ScanCliOptions {
   gitleaks?: boolean;
   /** `--ci`: plain output, exit 1 below `minGrade`. */
   ci?: boolean;
-  /** `--min-grade` (default C): the --ci threshold. */
+  /** `--min-grade` (default C): the --ci threshold. Setting it turns the gate on, even without --ci. */
   minGrade?: Grade;
   /** `--markdown`: print the Markdown scorecard instead of the summary. */
   markdown?: boolean;
@@ -51,8 +51,11 @@ export function gradeBelow(g: Grade, min: Grade): boolean {
 }
 
 /** `--ci`: fail (exit 1) when the grade is below the threshold. */
+/** `--ci`, or `--min-grade` on its own: a threshold nobody enforces would look like a passing gate. */
+const gateOn = (opts: ScanCliOptions) => !!opts.ci || opts.minGrade !== undefined;
+
 function ciGate(grade: Grade, opts: ScanCliOptions): void {
-  if (!opts.ci) return;
+  if (!gateOn(opts)) return;
   const min = opts.minGrade ?? "C";
   if (!gradeBelow(grade, min)) return;
   console.error(`hadru-scan: grade ${grade} is below --min-grade ${min}`);
@@ -181,7 +184,7 @@ export async function scanCommand(path: string, opts: ScanCliOptions): Promise<v
       ? renderScorecard(report, { lang: opts.lang })
       : renderTerminal(report, {
           lang: opts.lang,
-          color: useColor(process.env, process.stdout.isTTY ?? false, !!opts.ci),
+          color: useColor(process.env, process.stdout.isTTY ?? false, gateOn(opts)),
           reportDir: shown(dir),
         }),
   );

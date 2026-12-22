@@ -151,7 +151,7 @@ export const L = {
     fixes: "3 actions prioritaires",
     fixCols: ["#", "Action", "Fichier", "Effort", "Gain"],
     capLifted: "plafond levé",
-    measure: "puis relancez `hadru-scan .` pour voir la nouvelle note",
+    measure: "puis relancer le scan pour voir le nouveau score",
     noFixes: "Aucune action prioritaire.",
     method:
       "Méthode : déterministe, hors ligne, aucune donnée envoyée. Pondérations v1 (opinion, non validées). Pas une certification. Sources et dates : `scan.json` → `findings[].rule`.",
@@ -304,7 +304,7 @@ export const L = {
     fixes: "Top 3 fixes",
     fixCols: ["#", "Action", "File", "Effort", "Gain"],
     capLifted: "cap lifted",
-    measure: "then re-run `hadru-scan .` to see the new grade",
+    measure: "then scan again to see the new score",
     noFixes: "No priority fix.",
     method:
       "Method: deterministic, offline, nothing sent. Weights v1 (opinion, not validated). Not a certification. Sources and dates: `scan.json` → `findings[].rule`.",

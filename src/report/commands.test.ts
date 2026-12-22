@@ -28,6 +28,13 @@ describe("commands shown to the reader", () => {
     });
   }
 
+  it("the re-run hint matches the infinitive actions and promises a score, not a grade", () => {
+    const fr = renderScorecard(withEvalFix(), { lang: "fr" });
+    const en = renderScorecard(withEvalFix(), { lang: "en" });
+    expect(fr).toContain("puis relancer le scan pour voir le nouveau score");
+    expect(en).toContain("then scan again to see the new score");
+  });
+
   it("answers template names hadru-scan", () => {
     const t = answersTemplate();
     expect(t).not.toMatch(PRIVATE);

@@ -54,6 +54,17 @@ describe("scanCommand", () => {
     expect(err).toContain("is below --min-grade C");
   });
 
+  it("--min-grade alone turns the gate on", async () => {
+    const { err } = await run({ minGrade: "C" });
+    expect(process.exitCode).toBe(1);
+    expect(err).toContain("is below --min-grade C");
+  });
+
+  it("without --ci or --min-grade there is no gate", async () => {
+    await run({});
+    expect(process.exitCode).not.toBe(1);
+  });
+
   it("ci gate passes at threshold", async () => {
     await run({ ci: true, minGrade: "F" });
     expect(process.exitCode).not.toBe(1);
@@ -72,7 +83,7 @@ describe("scanCommand", () => {
 
   it("report path is absolute when --out is outside the current directory", async () => {
     const { out, dir } = await run({});
-    expect(out).toContain(`Full report → ${dir}`);
+    expect(out).toContain(`Full report →\n ${dir}`);
   });
 
   it("--markdown keeps the old output", async () => {
