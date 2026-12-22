@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join, relative } from "node:path";
 import type { SecretFinding } from "../core/index.js";
 import type { FileIndex } from "./files.js";
-import type { GitReader } from "./git.js";
+import { type GitReader, SAFE_GIT_CONFIG } from "./git.js";
 import {
   allowed,
   fingerprint,
@@ -55,9 +55,21 @@ export async function findGitleaks(path = process.env.PATH ?? ""): Promise<strin
   return null;
 }
 
+/** The git that gitleaks runs gets the same hardening as ours, through GIT_CONFIG_* variables. */
+const SAFE_GIT_ENV = {
+  ...process.env,
+  GIT_CONFIG_COUNT: String(SAFE_GIT_CONFIG.length),
+  ...Object.fromEntries(
+    SAFE_GIT_CONFIG.flatMap(([k, v], i) => [
+      [`GIT_CONFIG_KEY_${i}`, k],
+      [`GIT_CONFIG_VALUE_${i}`, v],
+    ]),
+  ),
+};
+
 function run(bin: string, args: string[], cwd: string): Promise<{ ok: boolean }> {
   return new Promise((resolve) => {
-    execFile(bin, args, { cwd, timeout: TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 }, (err) =>
+    execFile(bin, args, { cwd, env: SAFE_GIT_ENV, timeout: TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 }, (err) =>
       resolve({ ok: !err }),
     );
   });
@@ -80,7 +92,7 @@ async function detect(bin: string, root: string, history: boolean): Promise<Gitl
       "0",
       "--source",
       ".",
-      ...(history ? [`--log-opts=--max-count=${HISTORY_COMMITS}`] : ["--no-git"]),
+      ...(history ? [`--log-opts=--max-count=${HISTORY_COMMITS} --no-textconv --no-ext-diff`] : ["--no-git"]),
     ];
     const { ok } = await run(bin, args, root);
     if (!ok) return null;

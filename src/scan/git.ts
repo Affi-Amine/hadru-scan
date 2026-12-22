@@ -39,11 +39,36 @@ const ENV = {
   LC_ALL: "C",
 };
 
+/**
+ * Settings that let a repo's own `.git/config` run a command (fsmonitor, hooks, external diff) are
+ * forced off, so scanning never executes anything from the scanned repo, even with a hostile
+ * `.git` folder shipped in an archive. `textconv` drivers are disabled per command below.
+ */
+export const SAFE_GIT_CONFIG: [string, string][] = [
+  ["core.fsmonitor", "false"],
+  ["core.hooksPath", "/dev/null"],
+  ["diff.external", ""],
+];
+const SAFE_FLAGS = SAFE_GIT_CONFIG.flatMap(([k, v]) => ["-c", `${k}=${v}`]);
+/** Commands that can render diffs, and so could run a repo-configured textconv driver. */
+const DIFF_COMMANDS = new Set(["log", "show", "diff"]);
+
 function rawGit(cwd: string, args: string[]): Promise<{ ok: boolean; stdout: string }> {
+  const [cmd, ...rest] = args;
+  const safeArgs = cmd && DIFF_COMMANDS.has(cmd) ? [cmd, "--no-textconv", "--no-ext-diff", ...rest] : args;
   return new Promise((resolve) => {
     execFile(
       "git",
-      ["-c", "core.quotepath=off", "-c", "log.showSignature=false", "-c", "gc.auto=0", ...args],
+      [
+        ...SAFE_FLAGS,
+        "-c",
+        "core.quotepath=off",
+        "-c",
+        "log.showSignature=false",
+        "-c",
+        "gc.auto=0",
+        ...safeArgs,
+      ],
       { cwd, env: ENV, maxBuffer: 256 * 1024 * 1024, timeout: 120_000 },
       (err, stdout) => resolve({ ok: !err, stdout: String(stdout ?? "") }),
     );
