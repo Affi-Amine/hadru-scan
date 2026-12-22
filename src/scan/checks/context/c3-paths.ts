@@ -7,6 +7,34 @@ import { notApplicable, type ScanCheck, scored, t } from "../../types.js";
 // [opinion] −2 per dead path: docs/research/scan-scorecard.md §2.3 C3.
 const PENALTY = 2;
 
+/** Build output, caches and logs: written by a run, so absent from a fresh clone by design. */
+const GENERATED_SEGMENT =
+  /^(dist|build|out|_site|site-packages|node_modules|target|coverage|\.next|\.nuxt|\.svelte-kit|\.cache|\.turbo|\.logs?|logs|tmp|\.tmp|artifacts|[\w.-]*-(out|output|report|reports|build|dist)|[\w.-]*_report)$/i;
+/** Folder names that are a claim about the repo's layout even when the folder is missing. */
+const CONVENTIONAL_DIR =
+  /^(src|lib|libs|app|apps|packages|pkg|cmd|internal|docs|doc|test|tests|spec|e2e|scripts|script|config|configs|server|client|web|api|components|public|assets|static|tools|bin|examples|crates|modules|services|core|backend|frontend)$/;
+/** `x.y.z`, `NN-topic.ts`, `X.json`, `CARGO_MANIFEST_DIR/…`: placeholders and variables, not paths. */
+const PLACEHOLDER = (seg: string) =>
+  /x\.y\.z/i.test(seg) || /^(N|NN|X|XX|XXX)([-_.]|$)/.test(seg) || /^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/.test(seg);
+
+/**
+ * A missing path that does not mean the file was promised by the repo: a bare name or extension in a
+ * code span (an example: `file-name.ts`, `.go`), build output, a placeholder, or `owner/repo`.
+ * Study of the 500 most-starred repos with agent files (2026-12): these made most of the noise.
+ */
+function notARepoPromise(path: string, kind: string, isDirAnywhere: (seg: string) => boolean): boolean {
+  const segs = path.replace(/\/$/, "").split("/");
+  if (/^\.[\w-]+$/.test(path)) return true;
+  if (kind === "code" && !path.includes("/")) return true;
+  if (segs.some((seg) => GENERATED_SEGMENT.test(seg) || PLACEHOLDER(seg))) return true;
+  // `vercel/next.js`: two segments, an unusual first folder the repo has nowhere. `src/x.ts` with no
+  // `src/` is still a broken promise.
+  const first = segs[0] as string;
+  if (kind === "code" && segs.length === 2 && !CONVENTIONAL_DIR.test(first) && !isDirAnywhere(first))
+    return true;
+  return false;
+}
+
 export const c3: ScanCheck = {
   id: "C3",
   category: "context",
@@ -36,6 +64,9 @@ export const c3: ScanCheck = {
       !ctx.files.exists(ref.split("/")[0] as string);
     // `replica/docs/x.md` in the `replica` repo: written from the parent folder, the repo name is a prefix.
     const self = `${posix.basename(ctx.root)}/`;
+    const isDirAnywhere = (seg: string) =>
+      ctx.files.isDir(seg) || ctx.files.all.some((p) => p.includes(`/${seg}/`));
+    const candidates: { path: string; line: number; note: string; tries: string[] }[] = [];
     for (const f of ctx.facts.contextFiles) {
       for (const found of extractPaths(f.text)) {
         const ref = found.path.startsWith(self)
@@ -49,13 +80,26 @@ export const c3: ScanCheck = {
           existsSync(join(ctx.root, p)),
         );
         if (!onDisk && !pathResolves(ctx.files, f.path, ref.path)) {
-          if (ref.soft) {
-            checked -= 1; // "no longer exists" / "generated on build": absence is the point
+          if (ref.soft || notARepoPromise(ref.path, ref.kind, isDirAnywhere)) {
+            checked -= 1; // "no longer exists" / "generated on build" / an example: absence is the point
             continue;
           }
-          dead.push({ path: f.path, line: ref.line, note: found.path });
+          const clean = ref.path.replace(/\/$/, "");
+          const tries = [posix.normalize(posix.join(posix.dirname(f.path), clean)), posix.normalize(clean)];
+          candidates.push({ path: f.path, line: ref.line, note: found.path, tries });
         }
       }
+    }
+    // Gitignored paths (`.env`, `*.local.json`) are local by design: one `git check-ignore` for all.
+    const allTries = [...new Set(candidates.flatMap((c) => c.tries))].filter((p) => !p.startsWith(".."));
+    const ignored = new Set(
+      allTries.length
+        ? (await ctx.git.run(["check-ignore", "--no-index", "--", ...allTries])).split("\n").filter(Boolean)
+        : [],
+    );
+    for (const c of candidates) {
+      if (c.tries.some((p) => ignored.has(p))) checked -= 1;
+      else dead.push({ path: c.path, line: c.line, note: c.note });
     }
     if (!checked) return notApplicable(t("Aucun chemin cité", "No paths referenced"));
     return scored(10 - PENALTY * dead.length, {

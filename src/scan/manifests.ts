@@ -35,8 +35,14 @@ export interface DetectedManifests {
   /** Every package.json outside node_modules; the root one first when present. */
   nodePackages: NodePackage[];
   rootPackage: NodePackage | null;
+  /** Targets of the root Makefile. */
   makeTargets: string[];
+  /** Recipes of the root justfile. */
   justRecipes: string[];
+  /** Targets of every Makefile in the repo (root and sub-folders): what `cd x && make y` can reach. */
+  allMakeTargets: string[];
+  /** Recipes of every justfile in the repo. */
+  allJustRecipes: string[];
   lockfiles: string[];
   packageManager: PackageManager | null;
   ecosystems: Ecosystem[];
@@ -166,6 +172,9 @@ function hasEntryPoint(json: Record<string, unknown>): boolean {
   return typeof json.main === "string" && json.main.replace(/^\.\//, "") !== "index.js";
 }
 
+/** Folders whose Makefiles describe someone else's code, not this repo's commands. */
+const SUB_BUILD_SKIP = /^(node_modules|vendor|third_party|third-party|external|deps|\.git)$/;
+
 function makeTargets(text: string): string[] {
   const out = new Set<string>();
   for (const m of text.matchAll(/^([A-Za-z0-9_.-]+)\s*:(?!=)/gm))
@@ -228,6 +237,17 @@ export async function detectManifests(files: FileIndex, read: Reader): Promise<D
     : files.exists("Justfile")
       ? await read("Justfile")
       : null;
+
+  // Sub-folder Makefiles/justfiles: context files often say "cd libs/x, then make test".
+  const subBuildFiles = async (names: string[], parse: (t: string) => string[], root: string[]) => {
+    const out = new Set(root);
+    const paths = names
+      .flatMap((n) => files.list(n))
+      .filter((p) => p.includes("/") && !p.split("/").some((seg) => SUB_BUILD_SKIP.test(seg)))
+      .slice(0, 200);
+    for (const p of paths) for (const t of parse((await read(p)) ?? "")) out.add(t);
+    return [...out].sort();
+  };
 
   const pyFilesIn = (dir: string) => {
     const pre = dir ? `${dir}/` : "";
@@ -332,6 +352,8 @@ export async function detectManifests(files: FileIndex, read: Reader): Promise<D
   };
   const mk = makefile ? makeTargets(makefile) : [];
   const jr = justfile ? justRecipes(justfile) : [];
+  const allMk = await subBuildFiles(["Makefile", "makefile", "GNUmakefile"], makeTargets, mk);
+  const allJr = await subBuildFiles(["justfile", "Justfile", ".justfile"], justRecipes, jr);
   if (rootPackage && packageManager) fill(nodeCommands(rootPackage, packageManager));
   for (const [list, prefix] of [
     [mk, "make"],
@@ -412,6 +434,8 @@ export async function detectManifests(files: FileIndex, read: Reader): Promise<D
     library,
     makeTargets: mk,
     justRecipes: jr,
+    allMakeTargets: allMk,
+    allJustRecipes: allJr,
     lockfiles,
     packageManager,
     ecosystems: [...ecosystems].sort(),

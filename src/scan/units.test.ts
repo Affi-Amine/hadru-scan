@@ -65,6 +65,20 @@ describe("context-file parsing", () => {
     ]);
   });
 
+  it("skips commands that run a file or target another workspace (react, gstack)", () => {
+    const text = [
+      "```bash",
+      "yarn workspace babel-plugin-react-compiler lint",
+      "yarn workspaces foreach run build",
+      "bun run scripts/eval-bg.ts status <id>",
+      "bun run ~/.claude/skills/x/bin/render.ts",
+      "pnpm run ./scripts/gen.mjs",
+      "npm run build:docs",
+      "```",
+    ].join("\n");
+    expect(extractCommands(text).map((c) => `${c.runner} ${c.name}`)).toEqual(["npm build:docs"]);
+  });
+
   it("extracts relative paths, skips URLs, globs, placeholders and scoped packages", () => {
     const text = [
       "See `src/index.ts`, `docs/` and [arch](docs/ARCHITECTURE.md).",

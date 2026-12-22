@@ -246,3 +246,136 @@ describe("partial clones stay offline", () => {
     expect(r.inventory.secrets).toEqual([]);
   });
 });
+
+// Study of the 500 most-starred repos with agent files (2026-12): a command is dead only when no
+// package.json, Makefile or justfile anywhere in the repo defines it.
+describe("C2: commands resolve anywhere in the repo", () => {
+  const c2Of = async (files: Record<string, string>) => {
+    const dir = await makeRepo({}, [{ files: { "src/index.ts": "export const x = 1;\n", ...files } }]);
+    return finding(await scan(dir, { now: NOW }), "C2");
+  };
+
+  it("finds make targets in a package Makefile when the file says to cd there first (langchain)", async () => {
+    const c2 = await c2Of({
+      "AGENTS.md": "# Agents\nAlways `cd libs/core` first.\n```bash\nmake test\nmake lint\n```\n",
+      "libs/core/Makefile": "test:\n\tpytest\nlint:\n\truff check .\n",
+    });
+    expect(c2.evidence).toEqual([]);
+    expect(c2.status).toBe("pass");
+  });
+
+  it("finds make targets in the Makefile next to a nested AGENTS.md (dify)", async () => {
+    const c2 = await c2Of({
+      Makefile: "build:\n\tdocker build .\n",
+      "agent/AGENTS.md": "# Agent\n```bash\nmake fix\nmake typecheck\n```\n",
+      "agent/Makefile": "fix:\n\truff --fix .\ntypecheck:\n\tmypy .\n",
+    });
+    expect(c2.evidence).toEqual([]);
+  });
+
+  it("finds just recipes in a sub-folder justfile", async () => {
+    const c2 = await c2Of({
+      "AGENTS.md": "# Agents\nRun `just check` inside `tools/`.\n",
+      "tools/justfile": "check:\n    cargo check\n",
+    });
+    expect(c2.evidence).toEqual([]);
+  });
+
+  it("finds a script defined only in a workspace package even when the root has a package.json", async () => {
+    const c2 = await c2Of({
+      "package.json": pkg({ name: "root", private: true, scripts: { build: "turbo build" } }),
+      "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+      "packages/web/package.json": pkg({ name: "web", scripts: { e2e: "playwright test" } }),
+      "AGENTS.md": "# Agents\nEnd-to-end: `cd packages/web && pnpm e2e`.\n",
+    });
+    expect(c2.evidence).toEqual([]);
+  });
+
+  it("still flags a script that no package defines (n8n)", async () => {
+    const c2 = await c2Of({
+      "package.json": pkg({ name: "root", private: true, scripts: { build: "turbo build" } }),
+      "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+      "packages/ai/package.json": pkg({
+        name: "ai",
+        scripts: { test: "vitest", "test:unit": "vitest unit" },
+      }),
+      "packages/ai/CLAUDE.md": "# AI\n```bash\npnpm test:local:ai   # full suite\n```\n",
+    });
+    expect(c2.evidence).toEqual([
+      { path: "packages/ai/CLAUDE.md", line: 3, note: "pnpm test:local:ai   # full suite" },
+    ]);
+  });
+
+  it("still flags a make target that no Makefile defines", async () => {
+    const c2 = await c2Of({
+      "AGENTS.md": "# Agents\n```bash\nmake release\n```\n",
+      "libs/core/Makefile": "test:\n\tpytest\n",
+    });
+    expect(c2.evidence.map((e) => e.note)).toEqual(["make release"]);
+  });
+});
+
+// Same study: most "dead paths" were build output, ignored local files, example names or placeholders.
+describe("C3: only paths meant to exist in the repo are reported", () => {
+  const c3Of = async (agents: string, extra: Record<string, string> = {}) => {
+    const dir = await makeRepo({}, [
+      {
+        files: {
+          "src/index.ts": "export const x = 1;\n",
+          "docs/README.md": "# Docs\n",
+          "packages/chord/test/a.ts": "export {};\n",
+          "AGENTS.md": agents,
+          ...extra,
+        },
+      },
+    ]);
+    return finding(await scan(dir, { now: NOW }), "C3");
+  };
+
+  it("skips gitignored paths (dify docker/.env, settings.local.json)", async () => {
+    const c3 = await c3Of(
+      "# Agents\nCopy `docker/.env` and edit `.claude/settings.local.json`.\nBuild goes to `web/dist/server/index.mjs`.\n",
+      { ".gitignore": ".env\n*.local.json\ndist/\n" },
+    );
+    expect(c3.evidence).toEqual([]);
+  });
+
+  it("skips build and output folders even without a .gitignore entry", async () => {
+    const c3 = await c3Of(
+      "# Agents\nOutput: `out/`, `_site/`, `target/test.log`, `node_modules/.bin`, `.logs/`, `cucumber-report/artifacts/`.\n",
+    );
+    expect(c3.evidence).toEqual([]);
+  });
+
+  it("skips bare names and extensions in code spans (examples, not references)", async () => {
+    const c3 = await c3Of(
+      "# Agents\nName files like `file-name.ts` or `kebab-case.tsx`. Use `.go` files. Load `auth.json`.\n",
+    );
+    expect(c3.evidence).toEqual([]);
+  });
+
+  it("skips placeholders and environment variables", async () => {
+    const c3 = await c3Of(
+      "# Agents\nTag `release/dsh-x.y.z`. Add `packages/chord/test/NN-topic.ts`. Read `CARGO_MANIFEST_DIR/../../a.json`.\n",
+    );
+    expect(c3.evidence).toEqual([]);
+  });
+
+  it("skips owner/repo names whose first folder exists nowhere in the repo (vercel/next.js)", async () => {
+    const c3 = await c3Of("# Agents\nThis is the `vercel/next.js` repo; upstream is `honojs/hono`.\n");
+    expect(c3.evidence).toEqual([]);
+  });
+
+  it("still reports dead paths under real folders, and dead Markdown links", async () => {
+    const c3 = await c3Of(
+      "# Agents\nSee `docs/ARCHITECTURE.md`, `src/old/` and `lib/client.js`.\nRead [the guide](docs/guide.md) and [setup](SETUP.md).\n",
+    );
+    expect(c3.evidence.map((e) => e.note)).toEqual([
+      "docs/ARCHITECTURE.md",
+      "src/old/",
+      "lib/client.js",
+      "docs/guide.md",
+      "SETUP.md",
+    ]);
+  });
+});

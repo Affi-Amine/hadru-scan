@@ -1,4 +1,3 @@
-import { posix } from "node:path";
 import { extractCommands } from "../../detectors/context-files.js";
 import { rule } from "../../rules.js";
 import { notApplicable, type ScanCheck, scored, t } from "../../types.js";
@@ -28,18 +27,14 @@ export const c2: ScanCheck = {
     let checked = 0;
     const broken = [];
     for (const f of ctx.facts.contextFiles) {
-      // Nested AGENTS.md files describe their own package; resolve scripts there first.
-      const dir = posix.dirname(f.path) === "." ? "" : posix.dirname(f.path);
       for (const c of extractCommands(f.text)) {
         checked += 1;
+        // Dead only when nothing in the repo defines it: files often say "cd libs/x first".
         let ok: boolean;
-        if (c.runner === "make") ok = m.makeTargets.includes(c.name);
-        else if (c.runner === "just") ok = m.justRecipes.includes(c.name);
+        if (c.runner === "make") ok = m.allMakeTargets.includes(c.name);
+        else if (c.runner === "just") ok = m.allJustRecipes.includes(c.name);
         else {
-          const pkgs = m.nodePackages.filter(
-            (p) => p.dir === dir || p.dir === "" || dir.startsWith(`${p.dir}/`),
-          );
-          ok = (pkgs.length ? pkgs : m.nodePackages).some((p) => p.scripts[c.name] !== undefined);
+          ok = m.nodePackages.some((p) => p.scripts[c.name] !== undefined);
           // `pnpm <bin>` runs a local binary when no script matches.
           if (!ok && (c.runner === "pnpm" || c.runner === "yarn"))
             ok = m.nodePackages.some((p) => p.deps.includes(c.name));

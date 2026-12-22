@@ -134,6 +134,8 @@ export function extractCommands(text: string): ExtractedCommand[] {
       if (!runner || !a) continue;
       if (["pnpm", "npm", "yarn", "bun"].includes(runner)) {
         if (a.startsWith("-")) continue;
+        // `yarn workspace <pkg> <script>` / `yarn workspaces foreach`: another package's command.
+        if (a === "workspace" || a === "workspaces") continue;
         let name = a;
         if (a === "run" || a === "run-script") {
           if (!b || b.startsWith("-")) continue;
@@ -146,6 +148,8 @@ export function extractCommands(text: string): ExtractedCommand[] {
         if (a !== "run" && PM_BUILTINS.has(name)) continue;
         if (name === "t") name = "test";
         if (/[<>{}$*]/.test(name)) continue;
+        // `bun run scripts/x.ts`, `pnpm run ./gen.mjs`: runs a file, not a script.
+        if (/[/~]/.test(name) || /\.(m?[jt]sx?|cjs|cts|sh)$/.test(name)) continue;
         out.push({ runner, name, raw: part.trim(), line });
       } else if (runner === "make" || runner === "just") {
         if (a.startsWith("-") || /[<>{}$=]/.test(a)) continue;
