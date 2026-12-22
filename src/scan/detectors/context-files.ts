@@ -13,12 +13,19 @@ export interface ContextFile {
 export const MISCASED_CONTEXT = (p: string) =>
   /(^|\/)(agents|claude|gemini)\.md$/i.test(p) && !/(^|\/)(AGENTS|CLAUDE|GEMINI)\.md$/.test(p);
 
+/** Folders holding someone else's code or files meant for other projects: their agent files are not ours. */
+const NOT_OURS = /^(node_modules|vendor|third_party|third-party|\.repos|templates?)$/;
+const ours = (p: string) =>
+  !p
+    .split("/")
+    .slice(0, -1)
+    .some((seg) => NOT_OURS.test(seg));
+
 export function findContextFiles(files: FileIndex): string[] {
   const out = new Set<string>();
-  for (const g of CONTEXT_FILE_GLOBS)
-    for (const p of files.list(g)) if (!p.includes("node_modules/")) out.add(p);
+  for (const g of CONTEXT_FILE_GLOBS) for (const p of files.list(g)) if (ours(p)) out.add(p);
   // Wrong-case names are still written for agents: their content is checked, and C1 flags the name.
-  for (const p of files.all) if (MISCASED_CONTEXT(p) && !p.includes("node_modules/")) out.add(p);
+  for (const p of files.all) if (MISCASED_CONTEXT(p) && ours(p)) out.add(p);
   return [...out].sort();
 }
 
@@ -73,6 +80,12 @@ export interface ExtractedCommand {
   line: number;
 }
 
+const SCRIPT_LIKE = (name: string) =>
+  name.includes(":") ||
+  /^(test|tests|start|dev|build|lint|format|fmt|typecheck|type-check|check|preview|serve|e2e|watch|clean|release|storybook|docs)([-:].*)?$/.test(
+    name,
+  );
+
 const PM_BUILTINS = new Set([
   "install",
   "i",
@@ -117,6 +130,7 @@ const PM_BUILTINS = new Set([
   "patch",
   "fetch",
   "setup",
+  "deploy",
   "-v",
   "--version",
 ]);
@@ -146,13 +160,25 @@ export function extractCommands(text: string): ExtractedCommand[] {
         }
         if (runner === "bun" && a !== "run") continue;
         if (a !== "run" && PM_BUILTINS.has(name)) continue;
+        name = name.replace(/[),]+$/, "");
+        if (!name || name.includes("…") || name.includes("...")) continue;
+        // `pnpm changeset`, `yarn tsc`: without `run`, pnpm and yarn also run installed binaries, which a
+        // fresh clone cannot list. Only names that read as scripts (`dev:all`, `preview`) are checked.
+        if (
+          a !== "run" &&
+          a !== "run-script" &&
+          (runner === "pnpm" || runner === "yarn") &&
+          !SCRIPT_LIKE(name)
+        )
+          continue;
         if (name === "t") name = "test";
         if (/[<>{}$*]/.test(name)) continue;
         // `bun run scripts/x.ts`, `pnpm run ./gen.mjs`: runs a file, not a script.
         if (/[/~]/.test(name) || /\.(m?[jt]sx?|cjs|cts|sh)$/.test(name)) continue;
         out.push({ runner, name, raw: part.trim(), line });
       } else if (runner === "make" || runner === "just") {
-        if (a.startsWith("-") || /[<>{}$=]/.test(a)) continue;
+        // `make # build` (default target), `make env-*`, `make testNN.out`, `make dir/file`: not a named target.
+        if (a.startsWith("-") || a.startsWith("#") || /[<>{}$=*%/…]/.test(a) || /NN|XX/.test(a)) continue;
         out.push({ runner, name: a, raw: part.trim(), line });
       }
     }

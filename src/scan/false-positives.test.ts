@@ -379,3 +379,92 @@ describe("C3: only paths meant to exist in the repo are reported", () => {
     ]);
   });
 });
+
+// Round 2 of the study (480 repos): remaining false alarms in C2.
+describe("C2 round 2: vendored files, tool binaries, dynamic Makefiles, just defaults", () => {
+  const c2Of = async (files: Record<string, string>) => {
+    const dir = await makeRepo({}, [{ files: { "src/index.ts": "export const x = 1;\n", ...files } }]);
+    return finding(await scan(dir, { now: NOW }), "C2");
+  };
+
+  it("ignores agent files inside vendored code and templates (kubernetes, claude-code-templates)", async () => {
+    const c2 = await c2Of({
+      "package.json": pkg({ name: "x", scripts: { test: "vitest" } }),
+      "AGENTS.md": "# Agents\nRun `npm test`.\n",
+      "vendor/go.opentelemetry.io/otel/AGENTS.md": "# OTel\n```sh\nmake precommit\n```\n",
+      "third_party/lib/CLAUDE.md": "# Lib\nRun `make all`.\n",
+      ".repos/alchemy/AGENTS.md": "# Alchemy\nRun `pnpm build:clean`.\n",
+      "cli/templates/react/CLAUDE.md": "# Template\nRun `npm run storybook`.\n",
+    });
+    expect(c2.evidence).toEqual([]);
+    expect(c2.status).toBe("pass");
+  });
+
+  it("does not flag `pnpm <tool>` / `yarn <tool>`: it may run an installed binary (changeset, tsc, biome)", async () => {
+    const c2 = await c2Of({
+      "package.json": pkg({ name: "x", scripts: { build: "tsc" } }),
+      "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+      "AGENTS.md":
+        "# Agents\n```bash\npnpm changeset\nyarn tsc --noEmit\nyarn biome check --write .\npnpm rstest run core\npnpm vale a.md\nyarn …\npnpm build)\n```\n",
+    });
+    expect(c2.evidence).toEqual([]);
+  });
+
+  it("still flags script-like names no package defines (open-design)", async () => {
+    const c2 = await c2Of({
+      "package.json": pkg({ name: "x", scripts: { "tools-dev": "x", "tools-pack": "y" } }),
+      "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+      "AGENTS.md": "# Agents\n```bash\npnpm dev:all\npnpm preview\nyarn test-e2e\n```\n",
+    });
+    expect(c2.evidence.map((e) => e.note)).toEqual(["pnpm dev:all", "pnpm preview", "yarn test-e2e"]);
+  });
+
+  it("does not flag make targets the Makefiles can generate (includes, variables, patterns, autotools)", async () => {
+    const cases: Record<string, string>[] = [
+      {
+        Makefile: "-include $(addsuffix /*.mak, $(shell find .config/make -type d))\nbuild:\n\tcargo build\n",
+        "AGENTS.md": "Run `make pre-pr`.\n",
+      },
+      {
+        Makefile: "SHELL_TARGETS = test-sh test-bash\n$(SHELL_TARGETS):\n\t./run $@\n",
+        "AGENTS.md": "Run `make test-sh`.\n",
+      },
+      {
+        Makefile: "test-py-%:\n\tpytest\n%.res: %.vim\n\tvim -S $<\n",
+        "AGENTS.md": "Run `make test-py-3.9` or `make test_name.res`.\n",
+      },
+      {
+        "configure.ac": "AC_INIT([x], [1.0])\n",
+        "Makefile.am": "bin_PROGRAMS = x\n",
+        "AGENTS.md": "```sh\nmake check\nmake                 # build\n```\n",
+      },
+      {
+        Makefile: "build:\n\tgo build\n",
+        "AGENTS.md": "Run `make env-*` or `make testNN.out` or `make storage/acceptance`.\n",
+      },
+    ];
+    for (const files of cases) expect((await c2Of(files)).evidence, JSON.stringify(files)).toEqual([]);
+  });
+
+  it("still flags a target a plain Makefile does not define", async () => {
+    const c2 = await c2Of({
+      Makefile: "build:\n\tgo build\ntest:\n\tgo test\n",
+      "AGENTS.md": "Run `make deploy`.\n",
+    });
+    expect(c2.evidence.map((e) => e.note)).toEqual(["make deploy"]);
+  });
+
+  it("reads just recipes with default parameters, and trusts justfiles with modules (anki)", async () => {
+    const withDefaults = await c2Of({
+      justfile:
+        "test coverage='' html='':\n    ./ninja test\ntest-rust coverage='' html='': _deps\n    cargo test\n",
+      "AGENTS.md": "Run `just test-rust` and `just test`.\n",
+    });
+    expect(withDefaults.evidence).toEqual([]);
+    const withModule = await c2Of({
+      justfile: "mod release\nbuild:\n    cargo build\n",
+      "AGENTS.md": "Run `just publish`.\n",
+    });
+    expect(withModule.evidence).toEqual([]);
+  });
+});

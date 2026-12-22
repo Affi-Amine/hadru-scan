@@ -31,8 +31,12 @@ export const c2: ScanCheck = {
         checked += 1;
         // Dead only when nothing in the repo defines it: files often say "cd libs/x first".
         let ok: boolean;
-        if (c.runner === "make") ok = m.allMakeTargets.includes(c.name);
-        else if (c.runner === "just") ok = m.allJustRecipes.includes(c.name);
+        if (c.runner === "make")
+          ok =
+            m.makeOpen ||
+            m.allMakeTargets.includes(c.name) ||
+            m.makePatterns.some((re) => new RegExp(re).test(c.name));
+        else if (c.runner === "just") ok = m.justOpen || m.allJustRecipes.includes(c.name);
         else {
           ok = m.nodePackages.some((p) => p.scripts[c.name] !== undefined);
           // `pnpm <bin>` runs a local binary when no script matches.

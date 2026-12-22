@@ -43,6 +43,15 @@ export interface DetectedManifests {
   allMakeTargets: string[];
   /** Recipes of every justfile in the repo. */
   allJustRecipes: string[];
+  /** `%` pattern rules of every Makefile, as regular expressions (`test-py-%` → /^test-py-.+$/). */
+  makePatterns: string[];
+  /**
+   * Make targets can't be listed from the files alone: a Makefile includes others or builds target names
+   * from variables, or the Makefile is generated (autotools, CMake, Meson).
+   */
+  makeOpen: boolean;
+  /** A justfile pulls in modules or imports: its recipe list is incomplete. */
+  justOpen: boolean;
   lockfiles: string[];
   packageManager: PackageManager | null;
   ecosystems: Ecosystem[];
@@ -184,7 +193,8 @@ function makeTargets(text: string): string[] {
 
 function justRecipes(text: string): string[] {
   const out = new Set<string>();
-  for (const m of text.matchAll(/^@?([A-Za-z0-9_-]+)(?:\s+[^:=\n]*)?:(?!=)/gm)) out.add(m[1] as string);
+  // Parameters may have defaults (`test coverage='' html='':`); `x := y` is an assignment.
+  for (const m of text.matchAll(/^@?([A-Za-z0-9_-]+)(?:\s+[^:\n]*)?:(?!=)/gm)) out.add(m[1] as string);
   return [...out].sort();
 }
 
@@ -238,6 +248,15 @@ export async function detectManifests(files: FileIndex, read: Reader): Promise<D
       ? await read("Justfile")
       : null;
 
+  const buildFileTexts = async (names: string[]) => {
+    const paths = names
+      .flatMap((n) => files.list(n))
+      .filter((p) => !p.split("/").some((seg) => SUB_BUILD_SKIP.test(seg)))
+      .slice(0, 200);
+    const out: string[] = [];
+    for (const p of paths) out.push((await read(p)) ?? "");
+    return out;
+  };
   // Sub-folder Makefiles/justfiles: context files often say "cd libs/x, then make test".
   const subBuildFiles = async (names: string[], parse: (t: string) => string[], root: string[]) => {
     const out = new Set(root);
@@ -354,6 +373,24 @@ export async function detectManifests(files: FileIndex, read: Reader): Promise<D
   const jr = justfile ? justRecipes(justfile) : [];
   const allMk = await subBuildFiles(["Makefile", "makefile", "GNUmakefile"], makeTargets, mk);
   const allJr = await subBuildFiles(["justfile", "Justfile", ".justfile"], justRecipes, jr);
+  const mkTexts = await buildFileTexts(["Makefile", "makefile", "GNUmakefile"]);
+  const jTexts = await buildFileTexts(["justfile", "Justfile", ".justfile"]);
+  const makePatterns = [
+    ...new Set(
+      mkTexts.flatMap((t) =>
+        [...t.matchAll(/^([A-Za-z0-9_.%-]*%[A-Za-z0-9_.%-]*)\s*:(?!=)/gm)].map(
+          (m) => `^${(m[1] as string).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".+")}$`,
+        ),
+      ),
+    ),
+  ];
+  const generatedMake = ["configure.ac", "configure.in", "Makefile.am", "CMakeLists.txt", "meson.build"].some(
+    (f) => files.exists(f),
+  );
+  const makeOpen =
+    generatedMake ||
+    mkTexts.some((t) => /^\s*-?s?include\s/m.test(t) || /^[^\t#\n:=]*\$[({][^\n]*:(?!=)/m.test(t));
+  const justOpen = jTexts.some((t) => /^(mod|import)\s/m.test(t));
   if (rootPackage && packageManager) fill(nodeCommands(rootPackage, packageManager));
   for (const [list, prefix] of [
     [mk, "make"],
@@ -436,6 +473,9 @@ export async function detectManifests(files: FileIndex, read: Reader): Promise<D
     justRecipes: jr,
     allMakeTargets: allMk,
     allJustRecipes: allJr,
+    makePatterns,
+    makeOpen,
+    justOpen,
     lockfiles,
     packageManager,
     ecosystems: [...ecosystems].sort(),
