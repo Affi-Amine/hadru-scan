@@ -1,4 +1,4 @@
 # Deliberate fake values used to test hadru-scan's own secret rules (not real credentials).
-ba686ee8602e5ab876c2a9008ed11c05c8ec756e:src/scan/stacks.test.ts:generic-api-key:285
-ba686ee8602e5ab876c2a9008ed11c05c8ec756e:src/scan/units.test.ts:generic-api-key:121
-ba686ee8602e5ab876c2a9008ed11c05c8ec756e:src/scan/units.test.ts:generic-api-key:122
+5eaacff6ae6ce4f4746d2531bc139494469845a2:src/scan/stacks.test.ts:generic-api-key:285
+5eaacff6ae6ce4f4746d2531bc139494469845a2:src/scan/units.test.ts:generic-api-key:121
+5eaacff6ae6ce4f4746d2531bc139494469845a2:src/scan/units.test.ts:generic-api-key:122
