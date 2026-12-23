@@ -321,11 +321,11 @@ export interface HiddenIssue {
 }
 
 /** Never part of normal writing: bidi overrides (Trojan Source), invisible operators, Unicode tags. */
-const ALWAYS_HIDDEN = /[\u200b\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]|[\u{e0000}-\u{e007f}]/u;
-/** Joiners and direction marks: hidden in Latin text, normal inside Persian, Arabic, Hebrew, Indic words and emoji. */
-const JOINER = /[\u200c-\u200f]/;
+const ALWAYS_HIDDEN = /[\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]|[\u{e0000}-\u{e007f}]/u;
+/** Zero-width spaces, joiners and direction marks: hidden in Latin text, normal in Persian, Arabic, Hebrew, Indic, Khmer, Thai words and emoji. */
+const JOINER = /[\u200b-\u200f]/;
 const COMPLEX_SCRIPT =
-  /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Myanmar}\p{Script=Khmer}\p{Extended_Pictographic}\p{M}]/u;
+  /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Myanmar}\p{Script=Khmer}\p{Script=Thai}\p{Script=Lao}\p{Script=Tibetan}\p{Extended_Pictographic}\p{M}]/u;
 const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}]/u;
 
 function hasHiddenChar(line: string): boolean {

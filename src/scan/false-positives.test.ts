@@ -596,3 +596,45 @@ describe("D5: only registry downloads count as unpinned MCP servers", () => {
     ]);
   });
 });
+
+// Round 3 of the study: C6 package-manager and test-command noise, Khmer word breaks in C9.
+describe("C6/C9 round 3", () => {
+  const c6Of = async (files: Record<string, string>) => {
+    const dir = await makeRepo({}, [{ files: { "src/index.ts": "export const x = 1;\n", ...files } }]);
+    return finding(await scan(dir, { now: NOW }), "C6");
+  };
+  const pnpmRepo = {
+    "package.json": pkg({ name: "x", scripts: { test: "vitest", typecheck: "tsc" } }),
+    "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+  };
+
+  it("ignores global installs, end-user installs and installing the package manager itself", async () => {
+    const c6 = await c6Of({
+      ...pnpmRepo,
+      "AGENTS.md":
+        "# A\n```bash\nnpm i -g corepack && pnpm install\nnpm install -g pnpm@10\nnpm i supermemory\nnpm run typecheck\n```\nUsers run `npm install motion`.\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+
+  it("flags a bare install with another package manager (langflow)", async () => {
+    const c6 = await c6Of({ ...pnpmRepo, "AGENTS.md": "# A\n```bash\nyarn install\n```\n" });
+    expect(c6.evidence.map((e) => e.note)).toEqual(["says yarn, repo uses pnpm"]);
+    const c6b = await c6Of({ ...pnpmRepo, "CLAUDE.md": "# C\nSetup: `npm ci`\n" });
+    expect(c6b.evidence.map((e) => e.note)).toEqual(["says npm, repo uses pnpm"]);
+  });
+
+  it("does not flag scoped and full runs of the same test tool, or a script vs its runner", async () => {
+    const c6 = await c6Of({
+      ...pnpmRepo,
+      "AGENTS.md": "# A\nTests: `go test ./...`\nJS: `pnpm test`\n",
+      ".claude/rules/go.md": "# Go\nRun `go test ./cmd/analyze`.\n",
+      ".claude/rules/js.md": "# JS\nRun `vitest run`.\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+
+  it("allows zero-width spaces between Khmer, Thai or Lao words", () => {
+    expect(hiddenContent("ភាសា\u200bខ្មែរ\u200bគឺ\nภาษา\u200bไทย\n")).toEqual([]);
+  });
+});

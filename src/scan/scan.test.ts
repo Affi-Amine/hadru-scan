@@ -38,7 +38,7 @@ describe("scan: fixture repos", () => {
           "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
           "index.js": "console.log('hi');\n",
           "AGENTS.md":
-            "# Agents\nRun `npm run deploy` then `pnpm test`.\nConfig lives in `src/missing.ts`.\n",
+            "# Agents\nInstall with `npm install`, run `npm run deploy` then `pnpm test`.\nConfig lives in `src/missing.ts`.\n",
           "CLAUDE.md": "# Claude\n## Commands\nUse `make build`.\n",
         },
       },
