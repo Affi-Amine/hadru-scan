@@ -186,8 +186,19 @@ const SUB_BUILD_SKIP = /^(node_modules|vendor|third_party|third-party|external|d
 
 function makeTargets(text: string): string[] {
   const out = new Set<string>();
-  for (const m of text.matchAll(/^([A-Za-z0-9_.-]+)\s*:(?!=)/gm))
-    if (!m[1]?.startsWith(".")) out.add(m[1] as string);
+  // `lint lint_diff lint_package:` defines three targets; `.PHONY: a b` declares targets too.
+  for (const m of text.matchAll(/^([A-Za-z0-9_.-]+(?:[ \t]+[A-Za-z0-9_.-]+)*)[ \t]*:(?!=)/gm)) {
+    const names = (m[1] as string).split(/\s+/);
+    if (names[0] === ".PHONY") {
+      for (const n of m.input
+        .slice((m.index ?? 0) + m[0].length)
+        .split("\n")[0]
+        ?.split(/\s+/) ?? [])
+        if (/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(n)) out.add(n);
+      continue;
+    }
+    for (const n of names) if (!n.startsWith(".")) out.add(n);
+  }
   return [...out].sort();
 }
 

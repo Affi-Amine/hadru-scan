@@ -446,6 +446,15 @@ describe("C2 round 2: vendored files, tool binaries, dynamic Makefiles, just def
     for (const files of cases) expect((await c2Of(files)).evidence, JSON.stringify(files)).toEqual([]);
   });
 
+  it("reads every target on a multi-target line and in .PHONY (langchain, LightRAG)", async () => {
+    const c2 = await c2Of({
+      "libs/core/Makefile": "lint format: PYTHON_FILES=.\nlint lint_diff lint_package:\n\truff check .\n",
+      Makefile: ".PHONY: help env-base env-storage\nhelp:\n\t@echo help\n",
+      "AGENTS.md": "```bash\nmake lint\nmake format\nmake lint_package\nmake env-base\n```\n",
+    });
+    expect(c2.evidence).toEqual([]);
+  });
+
   it("still flags a target a plain Makefile does not define", async () => {
     const c2 = await c2Of({
       Makefile: "build:\n\tgo build\ntest:\n\tgo test\n",
