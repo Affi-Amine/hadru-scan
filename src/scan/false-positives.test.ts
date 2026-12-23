@@ -638,3 +638,40 @@ describe("C6/C9 round 3", () => {
     expect(hiddenContent("ភាសា\u200bខ្មែរ\u200bគឺ\nภาษา\u200bไทย\n")).toEqual([]);
   });
 });
+
+describe("C6 round 4: scoped rules, nested lockfiles, pytest.param", () => {
+  const c6Of = async (files: Record<string, string>) => {
+    const dir = await makeRepo({}, [{ files: { "src/index.ts": "export const x = 1;\n", ...files } }]);
+    return finding(await scan(dir, { now: NOW }), "C6");
+  };
+
+  it("does not compare rule files scoped to different parts of the repo (photoprism)", async () => {
+    const c6 = await c6Of({
+      ".github/instructions/frontend.instructions.md":
+        "---\napplyTo: 'frontend/**'\n---\n## Style\nRun `make fmt-js`.\n",
+      ".github/instructions/backend.instructions.md":
+        "---\napplyTo: 'internal/**'\n---\n## Style\nRun `make fmt-go`.\n",
+      Makefile: "fmt-js:\n\tnpx prettier .\nfmt-go:\n\tgo fmt ./...\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+
+  it("checks a nested agent file against its own app's lockfile (appwrite apps/console)", async () => {
+    const c6 = await c6Of({
+      "package.json": pkg({ name: "root", private: true }),
+      "package-lock.json": "{}\n",
+      "apps/console/package.json": pkg({ name: "console" }),
+      "apps/console/bun.lock": "{}\n",
+      "apps/console/AGENTS.md": "# Console\n```bash\nbun install\n```\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+
+  it("does not read pytest.param(...) as a test command (supervision)", async () => {
+    const c6 = await c6Of({
+      "AGENTS.md": '# A\nUse `pytest.param(..., id="slug")` for cases.\n',
+      ".github/copilot-instructions.md": "# C\nRun `pytest --cov=pkg`.\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+});

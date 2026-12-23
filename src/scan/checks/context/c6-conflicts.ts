@@ -12,7 +12,7 @@ const BARE_INSTALL =
   /^(npm (?:install|i|ci)|pnpm (?:install|i)|yarn(?: install)?|bun (?:install|i))(?:\s+--?[\w-]+(?:=\S+)?)*$/;
 const PMS = ["npm", "pnpm", "yarn", "bun"];
 const TEST_CMD =
-  /\b((?:npm|pnpm|yarn|bun)(?: run)? test\b|pytest\b[^`]*|go test [^`]*|cargo test\b|make test\b|vitest(?: run)?\b|jest\b)/;
+  /\b((?:npm|pnpm|yarn|bun)(?: run)? test\b|pytest(?![.\w])[^`]*|go test [^`]*|cargo test\b|make test\b|vitest(?: run)?\b|jest\b)/;
 
 export const c6: ScanCheck = {
   id: "C6",
@@ -36,15 +36,21 @@ export const c6: ScanCheck = {
           .map((part) => part.trim())
           .find((part) => BARE_INSTALL.test(part) && !/\s(-g|--global)\b/.test(part));
         const named = install?.split(" ")[0];
-        if (named && pm && hasLock && named !== pm) {
-          conflicts.push({ path: f.path, line, note: `says ${named}, repo uses ${pm}` });
+        // A nested app with its own lockfile (`apps/console/bun.lock`) has its own package manager.
+        const localPm = nearestPackageManager(ctx.files, f.path) ?? (hasLock ? pm : null);
+        if (named && localPm && named !== localPm) {
+          conflicts.push({ path: f.path, line, note: `says ${named}, repo uses ${localPm}` });
           break; // one per file is enough
         }
       }
     }
     // Root-level files loaded together must agree.
+    // Scoped rule files (`.github/instructions/*`, `.claude/rules/*`, `.cursor/rules/*`) apply to parts of
+    // the repo: a frontend and a backend file may name different commands.
     const roots = files.filter(
-      (f) => posix.dirname(f.path) === "." || f.path.startsWith(".github/") || f.path.startsWith(".claude/"),
+      (f) =>
+        !/(^|\/)(instructions|rules)\//.test(f.path) &&
+        (posix.dirname(f.path) === "." || f.path.startsWith(".github/") || f.path.startsWith(".claude/")),
     );
     const testCmds = new Map<string, string>();
     for (const f of roots) {
@@ -103,4 +109,22 @@ function testEcosystem(cmd: string): string {
   if (cmd.startsWith("cargo")) return "rust";
   if (cmd.startsWith("make")) return "make";
   return "js";
+}
+
+const LOCK_PM: [string, string][] = [
+  ["pnpm-lock.yaml", "pnpm"],
+  ["yarn.lock", "yarn"],
+  ["bun.lock", "bun"],
+  ["bun.lockb", "bun"],
+  ["package-lock.json", "npm"],
+];
+
+/** Package manager of the closest folder (the file's own, then its parents, below the root) with a lockfile. */
+function nearestPackageManager(files: { exists(p: string): boolean }, path: string): string | null {
+  let dir = posix.dirname(path);
+  while (dir !== "." && dir !== "") {
+    for (const [lock, pm] of LOCK_PM) if (files.exists(`${dir}/${lock}`)) return pm;
+    dir = posix.dirname(dir);
+  }
+  return null;
 }
