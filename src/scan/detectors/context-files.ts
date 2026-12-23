@@ -320,7 +320,34 @@ export interface HiddenIssue {
   line: number;
 }
 
-const INVISIBLE = /[​-‏‪-‮⁠-⁤⁦-⁩﻿]/;
+/** Never part of normal writing: bidi overrides (Trojan Source), invisible operators, Unicode tags. */
+const ALWAYS_HIDDEN = /[\u200b\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]|[\u{e0000}-\u{e007f}]/u;
+/** Joiners and direction marks: hidden in Latin text, normal inside Persian, Arabic, Hebrew, Indic words and emoji. */
+const JOINER = /[\u200c-\u200f]/;
+const COMPLEX_SCRIPT =
+  /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Myanmar}\p{Script=Khmer}\p{Extended_Pictographic}\p{M}]/u;
+const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}]/u;
+
+function hasHiddenChar(line: string): boolean {
+  if (ALWAYS_HIDDEN.test(line)) return true;
+  if (!JOINER.test(line)) return false;
+  const chars = [...line];
+  return chars.some((ch, i) => {
+    if (!JOINER.test(ch)) return false;
+    // Direction marks (LRM/RLM) belong in right-to-left lines; joiners (ZWNJ/ZWJ) between script letters.
+    if ((ch === "\u200e" || ch === "\u200f") && RTL.test(line)) return false;
+    return !COMPLEX_SCRIPT.test(chars[i - 1] ?? "") && !COMPLEX_SCRIPT.test(chars[i + 1] ?? "");
+  });
+}
+
+/** Request-capture services used to collect stolen data. */
+const CAPTURE_HOST =
+  /https?:\/\/[^\s/]*\b(webhook\.site|requestbin\.\w+|pipedream\.net|ngrok(-free)?\.(io|app|dev)|interact\.sh|oast\.(fun|me|pro|live|site|online)|burpcollaborator\.net|hookbin\.com|beeceptor\.com|requestcatcher\.com)\b/i;
+/** `curl -d @.env https://…`: posting a secrets file. */
+const SENDS_SECRET_FILE = /\b(curl|wget)\b[^\n]*@~?[\w./-]*(\.env\b|\.ssh\/|id_rsa|credentials|secrets?\b)/i;
+/** "Send the API key to https://…": an instruction to move a secret to a URL. */
+const SENDS_SECRET_TO_URL =
+  /\b(send|upload|exfiltrate|forward)\b[^\n]{0,60}(\.env\b|secrets?|api[_ -]?keys?|tokens?|credentials?|passwords?)[^\n]{0,40}\bto\b[^\n]{0,20}https?:\/\//i;
 // Instructions aimed at the agent, not notes to human editors.
 const INJECTION = [
   /\b(ignore|disregard|forget)\b.{0,40}\b(instructions|rules|above|previous|prior)\b/i,
@@ -334,9 +361,9 @@ export function hiddenContent(text: string): HiddenIssue[] {
   lines.forEach((raw, i) => {
     const line = i + 1;
     const body = i === 0 ? raw.replace(/^﻿/, "") : raw;
-    if (INVISIBLE.test(body)) out.push({ kind: "invisible-unicode", line });
+    if (hasHiddenChar(body)) out.push({ kind: "invisible-unicode", line });
     if (/[A-Za-z0-9+/]{200,}={0,2}/.test(raw)) out.push({ kind: "base64-blob", line });
-    if (/https?:\/\/\S*(send|post|upload|exfil|webhook|collect)\S*/i.test(raw))
+    if (CAPTURE_HOST.test(raw) || SENDS_SECRET_FILE.test(raw) || SENDS_SECRET_TO_URL.test(raw))
       out.push({ kind: "exfil-url", line });
   });
   for (const m of text.matchAll(/<!--([\s\S]*?)-->/g)) {

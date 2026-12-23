@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { codeSnippets, NEGATED_LINE, sections } from "../../detectors/context-files.js";
+import { codeSnippets, extractCommands, NEGATED_LINE, sections } from "../../detectors/context-files.js";
 import { rule } from "../../rules.js";
 import { notApplicable, type ScanCheck, scored, t } from "../../types.js";
 
@@ -46,21 +46,32 @@ export const c6: ScanCheck = {
         .find(Boolean);
       if (cmd) testCmds.set(f.path, cmd);
     }
-    if (new Set(testCmds.values()).size > 1)
-      conflicts.push({
-        note: `different test commands: ${[...testCmds].map(([p, c]) => `${p}: ${c}`).join(" / ")}`,
-      });
+    // `pytest` for the backend and `pnpm test` for the frontend is two languages, not a contradiction.
+    const byEco = new Map<string, [string, string][]>();
+    for (const [p, c] of testCmds)
+      byEco.set(testEcosystem(c), [...(byEco.get(testEcosystem(c)) ?? []), [p, c]]);
+    for (const list of byEco.values())
+      if (new Set(list.map(([, c]) => c)).size > 1)
+        conflicts.push({
+          note: `different test commands: ${list.map(([p, c]) => `${p}: ${c}`).join(" / ")}`,
+        });
     for (let i = 0; i < roots.length; i++) {
       for (let j = i + 1; j < roots.length; j++) {
         const a = sections((roots[i] as { text: string }).text);
         const b = sections((roots[j] as { text: string }).text);
+        // Same heading, different commands: the agent can't follow both. Reworded prose is not a conflict.
         for (const [h, body] of a) {
           const other = b.get(h);
-          if (other !== undefined && other !== body && body && other)
-            conflicts.push({
-              path: (roots[j] as { path: string }).path,
-              note: `heading "${h}" differs from ${(roots[i] as { path: string }).path}`,
-            });
+          if (other === undefined || other === body) continue;
+          const ca = extractCommands(body).map((c) => c.raw);
+          const cb = extractCommands(other).map((c) => c.raw);
+          if (!ca.length || !cb.length || ca.some((c) => cb.includes(c))) continue;
+          const pi = (roots[i] as { path: string }).path;
+          const pj = (roots[j] as { path: string }).path;
+          conflicts.push({
+            path: pj,
+            note: `heading "${h}": ${pj} says ${cb.join(", ")}, ${pi} says ${ca.join(", ")}`,
+          });
         }
       }
     }
@@ -72,3 +83,11 @@ export const c6: ScanCheck = {
     });
   },
 };
+
+function testEcosystem(cmd: string): string {
+  if (cmd.startsWith("pytest")) return "python";
+  if (cmd.startsWith("go ")) return "go";
+  if (cmd.startsWith("cargo")) return "rust";
+  if (cmd.startsWith("make")) return "make";
+  return "js";
+}
