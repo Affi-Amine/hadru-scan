@@ -60,8 +60,8 @@ export const c6: ScanCheck = {
           .find((part) => BARE_INSTALL.test(part) && !/\s(-g|--global)\b/.test(part));
         const named = install?.split(" ")[0];
         // A nested app with its own lockfile (`apps/console/bun.lock`) has its own package manager.
-        const localPm =
-          nearestPackageManager(ctx.files, f.path) ?? (hasLock && rootPms.size <= 1 ? pm : null);
+        const nested = nearestPackageManager(ctx.files, f.path);
+        const localPm = nested === undefined ? (hasLock && rootPms.size <= 1 ? pm : null) : nested;
         if (named && localPm && named !== localPm) {
           conflicts.push({ path: f.path, line, note: `says ${named}, repo uses ${localPm}` });
           break; // one per file is enough
@@ -143,12 +143,19 @@ const LOCK_PM: [string, string][] = [
   ["package-lock.json", "npm"],
 ];
 
-/** Package manager of the closest folder (the file's own, then its parents, below the root) with a lockfile. */
-function nearestPackageManager(files: { exists(p: string): boolean }, path: string): string | null {
+/**
+ * Package manager of the closest folder (the file's own, then its parents, below the root) with a lockfile.
+ * `undefined` when no folder has one; `null` when the closest has lockfiles of two managers (either is valid).
+ */
+function nearestPackageManager(
+  files: { exists(p: string): boolean },
+  path: string,
+): string | null | undefined {
   let dir = posix.dirname(path);
   while (dir !== "." && dir !== "") {
-    for (const [lock, pm] of LOCK_PM) if (files.exists(`${dir}/${lock}`)) return pm;
+    const pms = new Set(LOCK_PM.filter(([lock]) => files.exists(`${dir}/${lock}`)).map(([, pm]) => pm));
+    if (pms.size) return pms.size === 1 ? ([...pms][0] as string) : null;
     dir = posix.dirname(dir);
   }
-  return null;
+  return undefined;
 }

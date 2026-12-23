@@ -692,6 +692,17 @@ describe("C6 round 5: package-manager conflicts only in real instructions", () =
     expect(c6.evidence).toEqual([]);
   });
 
+  it("skips a nested folder with lockfiles for two package managers (ruflo v3/)", async () => {
+    const c6 = await c6Of({
+      ...pnpmRepo,
+      "v3/package.json": pkg({ name: "v3" }),
+      "v3/package-lock.json": "{}\n",
+      "v3/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+      "v3/CLAUDE.md": "```bash\nnpm install && npm run build\n```\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+
   it("skips installs mentioned in prose and in scoped rule files (impeccable, qwen-code, CopilotKit)", async () => {
     const c6 = await c6Of({
       ...pnpmRepo,
