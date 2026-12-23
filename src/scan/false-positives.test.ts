@@ -563,3 +563,36 @@ describe("C6: only real contradictions between agent files", () => {
     ]);
   });
 });
+
+// Same study: D5 called local tools "unpinned packages".
+describe("D5: only registry downloads count as unpinned MCP servers", () => {
+  it("treats repo scripts and declared dependencies as local; flags @latest and undeclared packages", async () => {
+    const dir = await makeRepo({}, [
+      {
+        files: {
+          "package.json": pkg({
+            name: "x",
+            scripts: { "date-fns-mcp": "node mcp.js" },
+            devDependencies: { nx: "22.0.0", tsx: "4.0.0", "@playwright/mcp": "0.0.40" },
+          }),
+          "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+          "src/index.ts": "export const x = 1;\n",
+          ".mcp.json": JSON.stringify({
+            mcpServers: {
+              local: { command: "pnpm", args: ["date-fns-mcp"] },
+              nx: { command: "npx", args: ["nx", "mcp"] },
+              tsx: { command: "npx", args: ["tsx", "packages/mcp/src/cli.ts"] },
+              playwright: { command: "npx", args: ["@playwright/mcp@latest"] },
+              context7: { command: "npx", args: ["-y", "@upstash/context7-mcp"] },
+            },
+          }),
+        },
+      },
+    ]);
+    const d5 = finding(await scan(dir, { now: NOW }), "D5");
+    expect(d5.evidence.map((e) => `${e.path}:${e.note}`).sort()).toEqual([
+      ".mcp.json:context7: unpinned package",
+      ".mcp.json:playwright: unpinned package",
+    ]);
+  });
+});

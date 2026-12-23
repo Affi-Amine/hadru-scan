@@ -110,7 +110,7 @@ export async function buildContext(root: string, opts: ContextOptions = {}): Pro
       composer: manifests.stacks.php?.scripts ?? {},
       npmConfig: manifests.rootPackage?.config ?? {},
     }),
-    readMcp(files, read),
+    readMcp(files, read, new Set(manifests.nodePackages.flatMap((p) => p.deps))),
   ]);
 
   const contextFiles = [];

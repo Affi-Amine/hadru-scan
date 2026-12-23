@@ -57,7 +57,12 @@ export function isPinnedSpec(launcher: string, spec: string): boolean {
   return /^\d/.test(version) || /^[~^]?\d/.test(version);
 }
 
-function serverInfo(name: string, cfg: Record<string, unknown>, configPath: string): McpServerInfo {
+function serverInfo(
+  name: string,
+  cfg: Record<string, unknown>,
+  configPath: string,
+  localDeps: ReadonlySet<string>,
+): McpServerInfo {
   const url =
     typeof cfg.url === "string" ? cfg.url : typeof cfg.serverUrl === "string" ? cfg.serverUrl : null;
   const type = typeof cfg.type === "string" ? cfg.type : null;
@@ -73,7 +78,9 @@ function serverInfo(name: string, cfg: Record<string, unknown>, configPath: stri
     const launcher = command.split("/").pop() ?? command;
     const pick = LAUNCHERS[launcher];
     const spec = pick ? pick(args) : null;
-    if (pick) pinned = spec ? isPinnedSpec(launcher, spec) : false;
+    // `pnpm my-script` (no dlx) runs the repo's own script; `npx nx` runs the locked local dependency.
+    // An explicit version tag (`@latest`) still downloads from the registry.
+    if (pick && spec) pinned = isPinnedSpec(launcher, spec) || (launcher !== "docker" && localDeps.has(spec));
   }
   let literalSecretsInEnv = 0;
   for (const slot of [cfg.env, cfg.headers]) {
@@ -91,6 +98,8 @@ function serverInfo(name: string, cfg: Record<string, unknown>, configPath: stri
 export async function readMcp(
   files: FileIndex,
   read: (p: string) => Promise<string | null>,
+  /** Packages the repo declares (any package.json): `npx <dep>` runs the locked local copy. */
+  localDeps: ReadonlySet<string> = new Set(),
 ): Promise<McpFacts> {
   const servers: McpServerInfo[] = [];
   const configs: string[] = [];
@@ -118,7 +127,7 @@ export async function readMcp(
     configs.push(path);
     for (const [name, cfg] of Object.entries(block).sort(([a], [b]) => a.localeCompare(b))) {
       if (cfg && typeof cfg === "object")
-        servers.push(serverInfo(name, cfg as Record<string, unknown>, path));
+        servers.push(serverInfo(name, cfg as Record<string, unknown>, path, localDeps));
     }
   }
   return { servers, configs, unreadable };
