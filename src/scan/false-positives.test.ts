@@ -675,3 +675,34 @@ describe("C6 round 4: scoped rules, nested lockfiles, pytest.param", () => {
     expect(c6.evidence).toEqual([]);
   });
 });
+
+describe("C6 round 5: package-manager conflicts only in real instructions", () => {
+  const c6Of = async (files: Record<string, string>) => {
+    const dir = await makeRepo({}, [{ files: { "src/index.ts": "export const x = 1;\n", ...files } }]);
+    return finding(await scan(dir, { now: NOW }), "C6");
+  };
+  const pnpmRepo = { "package.json": pkg({ name: "x" }), "pnpm-lock.yaml": "lockfileVersion: '9.0'\n" };
+
+  it("skips a repo whose root has lockfiles for two package managers (ruflo)", async () => {
+    const c6 = await c6Of({
+      ...pnpmRepo,
+      "package-lock.json": "{}\n",
+      "AGENTS.md": "```bash\nnpm install\n```\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+
+  it("skips installs mentioned in prose and in scoped rule files (impeccable, qwen-code, CopilotKit)", async () => {
+    const c6 = await c6Of({
+      ...pnpmRepo,
+      "AGENTS.md": "# A\nThe e2e suite is slow because it does real `npm install` per fixture.\n",
+      ".cursor/rules/examples.mdc": "# Examples\n2. Install dependencies: `npm install`\n",
+    });
+    expect(c6.evidence).toEqual([]);
+  });
+
+  it("still flags an install instruction with the wrong package manager (langflow)", async () => {
+    const c6 = await c6Of({ ...pnpmRepo, "AGENTS.md": "# A\nSetup:\n- `npm install`\n\nOr run `npm ci`.\n" });
+    expect(c6.evidence.map((e) => e.note)).toEqual(["says npm, repo uses pnpm"]);
+  });
+});

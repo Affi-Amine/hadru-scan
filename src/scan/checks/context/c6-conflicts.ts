@@ -11,6 +11,22 @@ const PENALTY = 3;
 const BARE_INSTALL =
   /^(npm (?:install|i|ci)|pnpm (?:install|i)|yarn(?: install)?|bun (?:install|i))(?:\s+--?[\w-]+(?:=\S+)?)*$/;
 const PMS = ["npm", "pnpm", "yarn", "bun"];
+/** `.github/instructions/*`, `.claude/rules/*`, `.cursor/rules/*`: rules that apply to part of the repo. */
+const SCOPED_RULES = /(^|\/)(instructions|rules)\//;
+
+/** Inline code is an instruction when it starts the line or list item, or follows "run", "use", "Setup:"… */
+function isInstruction(line: string, code: string): boolean {
+  const at = line.indexOf(`\`${code}\``);
+  if (at < 0) return true;
+  const before = line
+    .slice(0, at)
+    .replace(/^\s*(?:[-*+>]|\d+[.)])?\s*/, "")
+    .trim();
+  return (
+    before === "" ||
+    /(\b(run|use|using|execute|then|install(?: with)?|setup|set up|via|with)|:)$/i.test(before)
+  );
+}
 const TEST_CMD =
   /\b((?:npm|pnpm|yarn|bun)(?: run)? test\b|pytest(?![.\w])[^`]*|go test [^`]*|cargo test\b|make test\b|vitest(?: run)?\b|jest\b)/;
 
@@ -26,18 +42,26 @@ export const c6: ScanCheck = {
     const conflicts = [];
     const pm = ctx.manifests.packageManager;
     const hasLock = ctx.manifests.lockfiles.some((l) => /pnpm|package-lock|yarn|bun/.test(l));
+    // Lockfiles of two package managers at the root (`package-lock.json` + `pnpm-lock.yaml`): either is "right".
+    const rootPms = new Set(LOCK_PM.filter(([lock]) => ctx.files.exists(lock)).map(([, p]) => p));
     for (const f of files) {
+      // Scoped rule files describe sub-projects (examples, demos) that may have their own setup.
+      if (SCOPED_RULES.test(f.path)) continue;
       const lines = f.text.split("\n");
-      for (const { code, line } of codeSnippets(f.text)) {
+      for (const { code, line, fence } of codeSnippets(f.text)) {
+        const text = lines[line - 1] ?? "";
         // "Don't use `npm install`" agrees with a pnpm repo.
-        if (NEGATED_LINE.test(lines[line - 1] ?? "")) continue;
+        if (NEGATED_LINE.test(text)) continue;
+        // "…because it does real `npm install` per fixture": prose, not an instruction.
+        if (fence === undefined && !isInstruction(text, code)) continue;
         const install = code
           .split(/&&|\|\||;|\|/)
           .map((part) => part.trim())
           .find((part) => BARE_INSTALL.test(part) && !/\s(-g|--global)\b/.test(part));
         const named = install?.split(" ")[0];
         // A nested app with its own lockfile (`apps/console/bun.lock`) has its own package manager.
-        const localPm = nearestPackageManager(ctx.files, f.path) ?? (hasLock ? pm : null);
+        const localPm =
+          nearestPackageManager(ctx.files, f.path) ?? (hasLock && rootPms.size <= 1 ? pm : null);
         if (named && localPm && named !== localPm) {
           conflicts.push({ path: f.path, line, note: `says ${named}, repo uses ${localPm}` });
           break; // one per file is enough
@@ -49,7 +73,7 @@ export const c6: ScanCheck = {
     // the repo: a frontend and a backend file may name different commands.
     const roots = files.filter(
       (f) =>
-        !/(^|\/)(instructions|rules)\//.test(f.path) &&
+        !SCOPED_RULES.test(f.path) &&
         (posix.dirname(f.path) === "." || f.path.startsWith(".github/") || f.path.startsWith(".claude/")),
     );
     const testCmds = new Map<string, string>();
