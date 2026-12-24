@@ -1,5 +1,6 @@
 # hadru-scan
 
+[![npm](https://img.shields.io/npm/v/hadru-scan.svg)](https://www.npmjs.com/package/hadru-scan)
 [![CI](https://github.com/Affi-Amine/hadru-scan/actions/workflows/ci.yml/badge.svg)](https://github.com/Affi-Amine/hadru-scan/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/Affi-Amine/hadru-scan/blob/main/LICENSE)
 [![Node ≥ 20](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](https://github.com/Affi-Amine/hadru-scan/blob/main/package.json)
