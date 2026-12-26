@@ -180,6 +180,8 @@ pnpm typecheck && pnpm lint
 
 ## Roadmap
 
+Full roadmap: [ROADMAP.md](https://github.com/Affi-Amine/hadru-scan/blob/main/ROADMAP.md).
+
 - **Checks for the dependencies agents add.** Resolve each dependency to a [purl](https://github.com/package-url/purl-spec) and check it against open package metadata: does it exist, where does it come from, what license, any known vulnerabilities, and is its name suspiciously close to a popular package ("slopsquatting"). Output SPDX and CycloneDX.
 - Other currencies in the cost section.
 - Reading agent settings on developer machines (`~/.claude`, `~/.codex`, managed settings), as aggregates only.
